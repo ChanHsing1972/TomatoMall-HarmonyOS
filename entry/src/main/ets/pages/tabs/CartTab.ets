@@ -5,11 +5,12 @@ import { OrderPayload } from '../../model/Order';
 import { showToast } from '../../common/utils/Toast';
 import { formatPrice } from '../../common/utils/Formatter';
 import { NavigationStore } from '../../common/navigation/NavigationStore';
+import { ACTIVE_TAB_KEY } from '../../common/storage/StorageKeys';
 
 @Component
 export struct CartTab {
   @Consume('rootNav') rootNav: NavPathStack;
-  @Prop switchTab: (index: number) => void = () => {};
+  @StorageLink(ACTIVE_TAB_KEY) activeTabIndex: number = 0;
 
   @State cartItems: CartItem[] = [];
   @State loading: boolean = false;
@@ -159,7 +160,7 @@ export struct CartTab {
         .backgroundColor('#111111')
         .fontColor(Color.White)
         .borderRadius(12)
-        .onClick(() => this.switchTab(0))
+        .onClick(() => this.activeTabIndex = 0)
     }
     .width('100%')
     .height('100%')

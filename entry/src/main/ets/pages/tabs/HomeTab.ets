@@ -4,14 +4,14 @@ import { AdService } from '../../service/AdService';
 import { ProductService } from '../../service/ProductService';
 import { showToast } from '../../common/utils/Toast';
 import { formatPrice } from '../../common/utils/Formatter';
-import { SEARCH_KEY } from '../../common/storage/StorageKeys';
+import { SEARCH_KEY, ACTIVE_TAB_KEY } from '../../common/storage/StorageKeys';
 import { NavigationStore } from '../../common/navigation/NavigationStore';
 
 @Component
 export struct HomeTab {
   @Consume('rootNav') rootNav: NavPathStack;
+  @StorageLink(ACTIVE_TAB_KEY) activeTabIndex: number = 0;
   @StorageLink(SEARCH_KEY) sharedKeyword: string = '';
-  @Prop switchTab: (index: number) => void = () => {};
 
   @State ads: Advertisement[] = [];
   @State products: Product[] = [];
@@ -45,13 +45,13 @@ export struct HomeTab {
   }
 
   private toLibrary(): void {
-    this.switchTab(1);
+    this.activeTabIndex = 1;
   }
 
   private search(): void {
     const keyword = this.sharedKeyword.trim();
     this.sharedKeyword = keyword;
-    this.switchTab(1);
+    this.activeTabIndex = 1;
   }
 
   private openBook(productId?: string): void {

@@ -1,4 +1,5 @@
 import { CART_BADGE_KEY } from '../common/storage/SessionManager';
+import { ACTIVE_TAB_KEY } from '../common/storage/StorageKeys';
 import { HomeTab } from './tabs/HomeTab';
 import { LibraryTab } from './tabs/LibraryTab';
 import { CartTab } from './tabs/CartTab';
@@ -8,7 +9,8 @@ import { ProfileTab } from './tabs/ProfileTab';
 export struct MainShell {
   @Consume('rootNav') rootNav: NavPathStack;
   @StorageLink(CART_BADGE_KEY) cartBadge: number = 0;
-  @State currentIndex: number = 0;
+  @StorageLink(ACTIVE_TAB_KEY) currentIndex: number = 0;
+  private tabsController: TabsController = new TabsController();
 
   @Builder
   private TabLabel(title: string, index: number) {
@@ -25,11 +27,9 @@ export struct MainShell {
 
   build() {
     Column() {
-      Tabs({ index: this.currentIndex }) {
+      Tabs({ controller: this.tabsController, index: this.currentIndex }) {
         TabContent() {
-          HomeTab({ switchTab: (index: number) => {
-            this.currentIndex = index;
-          }});
+          HomeTab();
         }
         .tabBar(this.TabLabel('首页', 0))
 
@@ -39,9 +39,7 @@ export struct MainShell {
         .tabBar(this.TabLabel('书库', 1))
 
         TabContent() {
-          CartTab({ switchTab: (index: number) => {
-            this.currentIndex = index;
-          }});
+          CartTab();
         }
         .tabBar(this.TabLabel(`购物袋${this.cartBadge > 0 ? `(${this.cartBadge})` : ''}`, 2))
 

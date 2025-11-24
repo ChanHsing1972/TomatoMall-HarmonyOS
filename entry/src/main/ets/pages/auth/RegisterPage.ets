@@ -1,0 +1,92 @@
+import { AuthService } from '../../service/AuthService';
+import { showToast } from '../../common/utils/Toast';
+
+@Component
+export struct RegisterPage {
+  @Consume('rootNav') rootNav: NavPathStack;
+
+  @State username: string = '';
+  @State password: string = '';
+  @State confirmPassword: string = '';
+  @State telephone: string = '';
+  @State name: string = '';
+  @State email: string = '';
+  @State location: string = '';
+  @State loading: boolean = false;
+
+  private async submit() {
+    if (!this.username || !this.password || !this.telephone) {
+      showToast('请填写完整信息');
+      return;
+    }
+    if (this.password !== this.confirmPassword) {
+      showToast('两次密码不一致');
+      return;
+    }
+    this.loading = true;
+    try {
+      await AuthService.register({
+        username: this.username,
+        password: this.password,
+        telephone: this.telephone,
+        name: this.name,
+        email: this.email,
+        location: this.location,
+        role: 'USER'
+      });
+      showToast('注册成功，请登录');
+      this.rootNav.pop();
+    } catch (err) {
+      console.error('register failed', err);
+      showToast('注册失败，请稍后重试');
+    } finally {
+      this.loading = false;
+    }
+  }
+
+  @Builder
+  private Input(label: string, placeholder: string, value: string, onChange: (value: string) => void) {
+    Column() {
+      Text(label)
+        .fontSize(13)
+        .fontColor('#666666')
+      TextInput({ placeholder: placeholder })
+        .height(44)
+        .backgroundColor('#F4F4F4')
+        .borderRadius(12)
+        .padding({ left: 16, right: 16 })
+        .onChange(onChange)
+    }
+    .margin({ top: 12 })
+  }
+
+  build() {
+    Scroll() {
+      Column() {
+        Text('注册番茄书城')
+          .fontSize(28)
+          .fontWeight(FontWeight.Bold)
+          .margin({ top: 24, bottom: 12 })
+        this.Input('用户名', '请输入用户名', this.username, (v) => this.username = v);
+        this.Input('手机号', '用于找回密码', this.telephone, (v) => this.telephone = v);
+        this.Input('昵称', '展示昵称', this.name, (v) => this.name = v);
+        this.Input('邮箱', '可选项', this.email, (v) => this.email = v);
+        this.Input('所在城市', '收货地址', this.location, (v) => this.location = v);
+        this.Input('密码', '设置登录密码', this.password, (v) => this.password = v);
+        this.Input('确认密码', '再次输入密码', this.confirmPassword, (v) => this.confirmPassword = v);
+        Button(this.loading ? '提交中...' : '注册')
+          .height(48)
+          .margin({ top: 24 })
+          .backgroundColor('#111111')
+          .fontColor(Color.White)
+          .borderRadius(14)
+          .onClick(() => this.submit())
+          .enabled(!this.loading)
+      }
+      .padding({ left: 24, right: 24, bottom: 40 })
+    }
+    .width('100%')
+    .height('100%')
+    .backgroundColor('#FFFFFF')
+  }
+}

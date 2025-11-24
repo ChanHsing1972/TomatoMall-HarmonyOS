@@ -1,0 +1,69 @@
+import { User } from '../../model/User';
+import { SEARCH_KEY } from './StorageKeys';
+
+const TOKEN_KEY = 'tomato_token';
+const USER_KEY = 'tomato_user';
+export const CART_BADGE_KEY = 'tomato_cart_badge';
+
+export class SessionManager {
+  static initDefaults() {
+    SessionManager.ensureValue(TOKEN_KEY, '');
+    SessionManager.ensureValue(USER_KEY, '');
+    SessionManager.ensureValue(CART_BADGE_KEY, 0);
+    SessionManager.ensureValue(SEARCH_KEY, '');
+  }
+
+  static setToken(token?: string) {
+    AppStorage.SetOrCreate(TOKEN_KEY, token ?? '');
+  }
+
+  static getToken(): string {
+    const token = AppStorage.Get<string>(TOKEN_KEY);
+    return token ?? '';
+  }
+
+  static hasLogin(): boolean {
+    const token = AppStorage.Get<string>(TOKEN_KEY);
+    return token !== undefined && token.length > 0;
+  }
+
+  static setUser(user?: User) {
+    if (!user) {
+      AppStorage.SetOrCreate(USER_KEY, '');
+      return;
+    }
+    AppStorage.SetOrCreate(USER_KEY, JSON.stringify(user));
+  }
+
+  static getUser(): User | undefined {
+    const raw = AppStorage.Get<string>(USER_KEY) ?? '';
+    if (raw.length === 0) {
+      return undefined;
+    }
+    try {
+      return JSON.parse(raw) as User;
+    } catch (_) {
+      return undefined;
+    }
+  }
+
+  static clear() {
+    SessionManager.setToken('');
+    SessionManager.setUser(undefined);
+    SessionManager.setCartBadge(0);
+  }
+
+  static setCartBadge(count: number) {
+    AppStorage.SetOrCreate(CART_BADGE_KEY, count);
+  }
+
+  static getCartBadge(): number {
+    return AppStorage.Get<number>(CART_BADGE_KEY) ?? 0;
+  }
+
+  private static ensureValue(key: string, defaultValue: string | number) {
+    if (!AppStorage.Has(key)) {
+      AppStorage.SetOrCreate(key, defaultValue);
+    }
+  }
+}

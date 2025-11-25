@@ -17,7 +17,7 @@ export struct MainShell {
     Column() {
       Text(title)
         .fontSize(12)
-        .fontColor(this.currentIndex === index ? Color.White : '#8E8E93')
+        .fontColor(this.currentIndex === index ? '#111111' : '#999999')
         .fontWeight(this.currentIndex === index ? FontWeight.Medium : FontWeight.Regular)
         .padding({ top: 4, bottom: 4, left: 8, right: 8 })
     }
@@ -52,11 +52,11 @@ export struct MainShell {
       .onChange((index: number) => {
         this.currentIndex = index;
       })
-      .backgroundColor('#000000')
-      .barBackgroundColor('#1C1C1E')
+      .backgroundColor('#F1F3F5')
+      .barBackgroundColor(Color.White)
     }
     .width('100%')
     .height('100%')
-    .backgroundColor('#000000')
+    .backgroundColor('#F1F3F5')
   }
 }

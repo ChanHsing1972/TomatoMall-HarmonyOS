@@ -77,12 +77,12 @@ export struct HomeTab {
       Text('TomatoMall')
         .fontSize(34)
         .fontWeight(FontWeight.Bold)
-        .fontColor(Color.White)
+        .fontColor('#111111')
         .alignSelf(ItemAlign.Start)
       
       Text('发现下一本心头好')
         .fontSize(14)
-        .fontColor('#8E8E93')
+        .fontColor('#666666')
         .alignSelf(ItemAlign.Start)
         .margin({ top: 4 })
     }
@@ -121,7 +121,7 @@ export struct HomeTab {
       Text(title)
         .fontSize(22)
         .fontWeight(FontWeight.Bold)
-        .fontColor(Color.White)
+        .fontColor('#111111')
       Blank()
         .layoutWeight(1)
       Text(actionText)
@@ -152,7 +152,7 @@ export struct HomeTab {
               Text(item.title ?? '')
                 .fontSize(14)
                 .fontWeight(FontWeight.Medium)
-                .fontColor(Color.White)
+                .fontColor('#111111')
                 .maxLines(2)
                 .textOverflow({ overflow: TextOverflow.Ellipsis })
                 .margin({ top: 8 })
@@ -160,12 +160,12 @@ export struct HomeTab {
                 
               Text(item.author ?? '未知作者')
                 .fontSize(12)
-                .fontColor('#8E8E93')
+                .fontColor('#666666')
                 .maxLines(1)
                 .margin({ top: 4 })
             }
             .padding(10)
-            .backgroundColor('#1C1C1E') // 深灰色卡片
+            .backgroundColor(Color.White) // 白色卡片
             .borderRadius(12)
             .alignItems(HorizontalAlign.Start)
             .onClick(() => this.openBook(item.id))
@@ -199,13 +199,13 @@ export struct HomeTab {
               Text(item.title ?? '')
                 .fontSize(16)
                 .fontWeight(FontWeight.Medium)
-                .fontColor(Color.White)
+                .fontColor('#111111')
                 .maxLines(1)
                 .textOverflow({ overflow: TextOverflow.Ellipsis })
                 
               Text(item.description ?? '')
                 .fontSize(13)
-                .fontColor('#8E8E93')
+                .fontColor('#666666')
                 .maxLines(2)
                 .margin({ top: 4 })
                 
@@ -222,7 +222,7 @@ export struct HomeTab {
             .flexGrow(1)
           }
           .padding(16)
-          .backgroundColor('#1C1C1E')
+          .backgroundColor(Color.White)
           .borderRadius(12)
           .margin({ bottom: 12 })
           .onClick(() => this.openBook(item.id))
@@ -251,9 +251,6 @@ export struct HomeTab {
           this.buildHero();
           this.buildAds();
           
-          this.buildSectionHeader('主编推荐', '前往书库', () => this.toLibrary());
-          this.buildProductGrid(this.featured);
-          
           this.buildSectionHeader('正在热读', '查看全部', () => this.toLibrary());
           this.buildTrendingList();
           
@@ -261,7 +258,7 @@ export struct HomeTab {
             LoadingProgress()
               .width(40)
               .height(40)
-              .color(Color.White)
+              .color('#111111')
               .margin({ top: 32, bottom: 32 })
           }
           
@@ -273,6 +270,6 @@ export struct HomeTab {
     }
     .width('100%')
     .height('100%')
-    .backgroundColor('#000000')
+    .backgroundColor('#F1F3F5')
   }
 }

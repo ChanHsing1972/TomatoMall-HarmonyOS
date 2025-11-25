@@ -141,65 +141,104 @@ export struct BookDetailPage {
           } else if (this.product) {
             Scroll() {
               Column() {
-                Image(this.product.cover ?? '')
-                  .width('100%')
-                  .height(320)
-                  .objectFit(ImageFit.Cover)
-                  .borderRadius(28)
-                  .margin({ bottom: 24 })
+                // Cover Image with Shadow
+                Column() {
+                  Image(this.product.cover ?? '')
+                    .width(200)
+                    .height(280)
+                    .objectFit(ImageFit.Cover)
+                    .borderRadius(12)
+                    .shadow({ radius: 20, color: 'rgba(0,0,0,0.15)', offsetY: 10 })
+                }
+                .width('100%')
+                .alignItems(HorizontalAlign.Center)
+                .margin({ top: 20, bottom: 30 })
+
+                // Info Card
                 Column() {
                   Text(this.product.title ?? '')
-                    .fontSize(28)
+                    .fontSize(24)
                     .fontWeight(FontWeight.Bold)
+                    .fontColor('#111111')
+                    .textAlign(TextAlign.Start)
+                    .width('100%')
+                  
                   Text(this.product.description ?? '')
                     .fontSize(14)
-                    .fontColor('#5F5F5F')
-                    .margin({ top: 10 })
-                  Text(formatPrice(this.product.price))
-                    .fontSize(24)
-                    .fontColor('#111111')
-                    .fontWeight(FontWeight.Medium)
-                    .margin({ top: 16 })
+                    .fontColor('#666666')
+                    .margin({ top: 8 })
+                    .width('100%')
+
+                  Row() {
+                    Text('¥')
+                      .fontSize(16)
+                      .fontColor('#FF3B30')
+                      .fontWeight(FontWeight.Bold)
+                      .margin({ bottom: 4 })
+                    Text(`${this.product.price}`)
+                      .fontSize(28)
+                      .fontColor('#FF3B30')
+                      .fontWeight(FontWeight.Bold)
+                  }
+                  .alignItems(VerticalAlign.Bottom)
+                  .margin({ top: 16 })
+                  .width('100%')
+
+                  Divider()
+                    .color('#F0F0F0')
+                    .margin({ top: 20, bottom: 20 })
+
                   if (this.product.specifications && this.product.specifications.length > 0) {
                     Column() {
                       ForEach(this.product.specifications, (spec: ProductSpec) => {
                         Row() {
                           Text(spec.item ?? '')
-                            .fontSize(13)
-                            .fontColor('#888888')
+                            .fontSize(14)
+                            .fontColor('#999999')
+                            .width(80)
                           Text(spec.value ?? '')
-                            .fontSize(13)
+                            .fontSize(14)
                             .fontColor('#333333')
-                            .margin({ left: 12 })
+                            .layoutWeight(1)
                         }
-                        .margin({ top: 4 })
+                        .margin({ top: 8 })
+                        .width('100%')
                       }, (spec: ProductSpec, index: number) => spec.id ?? `${index}`)
                     }
-                    .margin({ top: 16 })
                   }
+
                   Text('图书详情')
                     .fontSize(18)
-                    .fontWeight(FontWeight.Medium)
-                    .margin({ top: 24, bottom: 8 })
+                    .fontWeight(FontWeight.Bold)
+                    .margin({ top: 32, bottom: 12 })
+                    .width('100%')
+                  
                   Text(this.product.detail ?? '--')
-                    .fontSize(14)
-                    .fontColor('#4A4A4A')
+                    .fontSize(15)
+                    .fontColor('#444444')
+                    .lineHeight(24)
                     .textAlign(TextAlign.JUSTIFY)
                 }
-                .padding({ left: 26, right: 26, bottom: 28 })
+                .padding(24)
                 .backgroundColor(Color.White)
-                .borderRadius(28)
+                .borderRadius({ topLeft: 24, topRight: 24 })
+                .width('100%')
+                .shadow({ radius: 10, color: 'rgba(0,0,0,0.05)', offsetY: -5 })
               }
-              .padding({ left: 16, right: 16 })
             }
             .layoutWeight(1)
+            .scrollBar(BarState.Off)
 
+            // Bottom Action Bar
             Row() {
               Row() {
                 Button('-')
-                  .width(38)
-                  .height(38)
-                  .backgroundColor('#F4F4F6')
+                  .width(40)
+                  .height(40)
+                  .backgroundColor('#F5F5F5')
+                  .fontColor('#111111')
+                  .fontSize(16)
+                  .borderRadius(8)
                   .onClick(() => {
                     if (this.quantity > 1) {
                       this.quantity -= 1;
@@ -209,37 +248,44 @@ export struct BookDetailPage {
                   .width(40)
                   .textAlign(TextAlign.Center)
                   .fontSize(16)
+                  .fontWeight(FontWeight.Medium)
                 Button('+')
-                  .width(36)
-                  .height(36)
+                  .width(40)
+                  .height(40)
                   .backgroundColor('#111111')
                   .fontColor(Color.White)
+                  .fontSize(16)
+                  .borderRadius(8)
                   .onClick(() => this.quantity += 1)
               }
               .alignItems(VerticalAlign.Center)
-              .flexGrow(1)
+              .margin({ right: 16 })
+              
               Button('加入购物袋')
-                .height(48)
-                .width(150)
+                .height(44)
+                .layoutWeight(1)
                 .backgroundColor('#111111')
                 .fontColor(Color.White)
-                .borderRadius(18)
+                .borderRadius(22)
+                .fontSize(14)
                 .onClick(() => this.addToCart())
-              Button('开始阅读')
-                .height(48)
-                .width(150)
-                .backgroundColor('#FF6B3D')
-                .fontColor(Color.White)
-                .borderRadius(18)
-                .margin({ left: 12 })
-                .onClick(() => this.toReader())
+              
+              // Button('立即阅读')
+              //   .height(44)
+              //   .layoutWeight(1)
+              //   .backgroundColor('#FF6B3D')
+              //   .fontColor(Color.White)
+              //   .borderRadius(22)
+              //   .fontSize(14)
+              //   .margin({ left: 12 })
+              //   .onClick(() => this.toReader())
             }
-            .padding({ left: 26, right: 26, top: 14, bottom: 28 })
+            .padding({ left: 20, right: 20, top: 12, bottom: 34 })
             .backgroundColor(Color.White)
-            .borderRadius({ topLeft: 28, topRight: 28 })
+            .shadow({ radius: 20, color: 'rgba(0,0,0,0.05)', offsetY: -5 })
           }
         }
-        .backgroundColor('#F5F6FA')
+        .backgroundColor('#F1F3F5')
         .width('100%')
         .height('100%')
 

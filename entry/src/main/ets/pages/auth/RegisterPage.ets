@@ -60,10 +60,10 @@ export struct RegisterPage {
     Column() {
       Text(label)
         .fontSize(13)
-        .fontColor('#7A7A7A')
+        .fontColor('#666666')
       TextInput({ placeholder: placeholder })
         .height(48)
-        .backgroundColor('#F5F5F7')
+        .backgroundColor(Color.White)
         .borderRadius(14)
         .padding({ left: 16, right: 16 })
         .onChange(onChange)
@@ -79,14 +79,14 @@ export struct RegisterPage {
             Column() {
               Text('创建账号')
                 .fontSize(14)
-                .fontColor('#8F8F8F')
+                .fontColor('#666666')
               Text('注册番茄书城')
                 .fontSize(32)
                 .fontWeight(FontWeight.Bold)
                 .margin({ top: 6 })
               Text('填写基础资料，开始云端阅读体验。')
                 .fontSize(14)
-                .fontColor('#6D6D6D')
+                .fontColor('#666666')
                 .margin({ top: 12 })
             }
             .alignItems(HorizontalAlign.Start)
@@ -101,11 +101,15 @@ export struct RegisterPage {
               this.Input('密码', '设置登录密码', this.password, (v) => this.password = v);
               this.Input('确认密码', '再次输入密码', this.confirmPassword, (v) => this.confirmPassword = v);
               Button(this.loading ? '提交中...' : '注册')
-                .height(50)
-                .margin({ top: 32, bottom: 48 })
+                .height(54)
+                .width('100%')
+                .margin({ top: 40, bottom: 48 })
                 .backgroundColor('#111111')
                 .fontColor(Color.White)
-                .borderRadius(16)
+                .borderRadius(27)
+                .fontSize(16)
+                .fontWeight(FontWeight.Medium)
+                .shadow({ radius: 10, color: 'rgba(17,17,17,0.2)', offsetY: 4 })
                 .onClick(() => this.submit())
                 .enabled(!this.loading)
 
@@ -124,11 +128,11 @@ export struct RegisterPage {
       }
       .width('100%')
       .height('100%')
-      .backgroundColor('#F7F7F8')
+      .backgroundColor('#F1F3F5')
     }
     .hideTitleBar(true)
     .width('100%')
     .height('100%')
-    .backgroundColor('#F7F7F8')
+    .backgroundColor('#F1F3F5')
   }
 }

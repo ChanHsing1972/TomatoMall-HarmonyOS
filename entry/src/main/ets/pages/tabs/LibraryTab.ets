@@ -109,18 +109,18 @@ export struct LibraryTab {
         Text('书库')
           .fontSize(34)
           .fontWeight(FontWeight.Bold)
-          .fontColor(Color.White)
+          .fontColor('#111111')
           .margin({ bottom: 4 })
           .width('100%')
         
         Row() {
           TextInput({ placeholder: '搜索书库 / 作者 / 主题', text: this.keyword })
             .height(40)
-            .backgroundColor('#1C1C1E')
+            .backgroundColor(Color.White)
             .borderRadius(10)
             .padding({ left: 12, right: 12 })
-            .fontColor(Color.White)
-            .placeholderColor('#8E8E93')
+            .fontColor('#111111')
+            .placeholderColor('#999999')
             .layoutWeight(1)
             .onChange((value: string) => {
               this.keyword = value;
@@ -133,20 +133,20 @@ export struct LibraryTab {
         .margin({ top: 12 })
       }
       .padding({ left: 20, right: 20, top: 20, bottom: 10 })
-      .backgroundColor('#000000')
+      .backgroundColor('#F1F3F5')
 
       if (this.loading) {
         LoadingProgress()
           .width(40)
           .height(40)
-          .color(Color.White)
+          .color('#111111')
           .margin({ top: 60 })
       } else {
         List({ scroller: this.listScroller, space: 12 }) {
           if (this.products.length === 0) {
             ListItem() {
               Text('没有找到匹配的书籍')
-                .fontColor('#8E8E93')
+                .fontColor('#666666')
                 .fontSize(14)
                 .margin({ top: 60 })
                 .width('100%')
@@ -166,12 +166,12 @@ export struct LibraryTab {
                     Text(item.title ?? '')
                       .fontSize(16)
                       .fontWeight(FontWeight.Medium)
-                      .fontColor(Color.White)
+                      .fontColor('#111111')
                       .maxLines(2)
                       .textOverflow({ overflow: TextOverflow.Ellipsis })
                     Text(item.description ?? '')
                       .fontSize(13)
-                      .fontColor('#8E8E93')
+                      .fontColor('#666666')
                       .maxLines(2)
                       .margin({ top: 4 })
                       .lineHeight(18)
@@ -185,7 +185,7 @@ export struct LibraryTab {
                       Button('加入')
                         .height(28)
                         .fontSize(12)
-                        .backgroundColor('#2C2C2E')
+                        .backgroundColor('#F0F0F2')
                         .fontColor('#0A84FF')
                         .borderRadius(14)
                         .onClick(() => this.addToCart(item))
@@ -198,7 +198,7 @@ export struct LibraryTab {
                   .alignItems(HorizontalAlign.Start)
                 }
                 .padding(12)
-                .backgroundColor('#1C1C1E')
+                .backgroundColor(Color.White)
                 .borderRadius(12)
                 .width('100%')
                 .onClick(() => this.openDetail(item.id))
@@ -213,7 +213,7 @@ export struct LibraryTab {
     }
     .width('100%')
     .height('100%')
-    .backgroundColor('#000000')
+    .backgroundColor('#F1F3F5')
   }
 
   build() {

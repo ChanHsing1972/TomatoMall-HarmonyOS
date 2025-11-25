@@ -145,7 +145,7 @@ export struct MessageCenterPage {
       }
       .width('100%')
       .height('100%')
-      .backgroundColor('#F4F5F9')
+      .backgroundColor('#F1F3F5')
     }
     .hideTitleBar(true)
     .width('100%')

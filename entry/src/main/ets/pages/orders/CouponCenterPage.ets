@@ -188,44 +188,89 @@ export struct CouponCenterPage {
   @Builder
   private CouponCard(item: CouponItem, action?: () => void, actionText: string = '领取'): void {
     Row() {
+      // Left Side: Value
       Column() {
-        Text(item.name ?? '优惠券')
-          .fontSize(18)
-          .fontWeight(FontWeight.Bold)
-        Text(item.description ?? '')
-          .fontSize(12)
-          .fontColor('#666666')
-          .margin({ top: 6 })
-        Text(`面值 ${formatPrice(item.value, '¥ ')}`)
-          .fontSize(12)
+        Row() {
+          Text('¥')
+            .fontSize(14)
+            .fontColor('#FF3B30')
+            .fontWeight(FontWeight.Bold)
+            .margin({ bottom: 4 })
+          Text(`${item.value}`)
+            .fontSize(32)
+            .fontColor('#FF3B30')
+            .fontWeight(FontWeight.Bold)
+        }
+        .alignItems(VerticalAlign.Bottom)
+        
+        Text(item.minimumSpend ? `满${item.minimumSpend}可用` : '无门槛')
+          .fontSize(11)
           .fontColor('#999999')
           .margin({ top: 4 })
-        Text(`门槛 满 ${formatPrice(item.minimumSpend ?? 0, '¥ ')}`)
-          .fontSize(12)
-          .fontColor('#999999')
-          .margin({ top: 2 })
-        Text(`截止 ${formatDate(item.endDate) || '--'}`)
-          .fontSize(12)
-          .fontColor('#999999')
-          .margin({ top: 2 })
       }
-      .flexGrow(1)
-      Button(actionText)
-        .height(40)
-        .width(100)
-        .backgroundColor('#111111')
-        .fontColor(Color.White)
-        .borderRadius(12)
-        .onClick(() => {
-          if (action) {
-            action();
-          }
-        })
+      .width(100)
+      .alignItems(HorizontalAlign.Center)
+      .justifyContent(FlexAlign.Center)
+      .border({ width: { right: 1 }, color: '#F5F5F5', style: BorderStyle.Dashed })
+
+      // Right Side: Info
+      Column() {
+        Row() {
+          Text('优惠券')
+            .fontSize(10)
+            .fontColor(Color.White)
+            .backgroundColor('#FF3B30')
+            .padding({ left: 4, right: 4, top: 2, bottom: 2 })
+            .borderRadius(4)
+            .margin({ right: 6 })
+          
+          Text(item.name ?? '优惠券')
+            .fontSize(16)
+            .fontWeight(FontWeight.Bold)
+            .fontColor('#111111')
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+            .layoutWeight(1)
+        }
+        .width('100%')
+
+        Text(item.description ?? '全场通用')
+          .fontSize(12)
+          .fontColor('#666666')
+          .margin({ top: 8 })
+          .maxLines(1)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+
+        Row() {
+          Text(`有效期至 ${formatDate(item.endDate) || '长期有效'}`)
+            .fontSize(11)
+            .fontColor('#999999')
+            .layoutWeight(1)
+          
+          Button(actionText)
+            .height(28)
+            .fontSize(12)
+            .backgroundColor(action ? '#111111' : '#F5F5F5')
+            .fontColor(action ? Color.White : '#999999')
+            .borderRadius(14)
+            .padding({ left: 12, right: 12 })
+            .onClick(() => {
+              if (action) {
+                action();
+              }
+            })
+        }
+        .width('100%')
+        .margin({ top: 12 })
+        .alignItems(VerticalAlign.Center)
+      }
+      .layoutWeight(1)
+      .padding({ left: 16, right: 16, top: 16, bottom: 16 })
     }
-    .padding({ left: 20, right: 20, top: 20, bottom: 20 })
     .backgroundColor(Color.White)
-    .borderRadius(20)
-    .margin({ bottom: 16 })
+    .borderRadius(12)
+    .margin({ bottom: 12, left: 16, right: 16 })
+    .shadow({ radius: 8, color: 'rgba(0,0,0,0.04)', offsetY: 2 })
   }
 
   build() {
@@ -236,7 +281,7 @@ export struct CouponCenterPage {
       }
       .width('100%')
       .height('100%')
-      .backgroundColor('#F5F6FA')
+      .backgroundColor('#F1F3F5')
     }
     .hideTitleBar(true)
     .width('100%')

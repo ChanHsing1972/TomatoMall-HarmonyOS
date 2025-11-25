@@ -71,22 +71,16 @@ export struct AiAssistantPage {
             ForEach(this.history, (item: ChatItem, index: number) => {
               ListItem() {
                 Row() {
-                  if (item.role === 'bot') {
-                    Blank().flexGrow(1)
-                  }
                   Text(item.content)
                     .fontSize(15)
-                    .fontColor(item.role === 'user' ? Color.White : '#222222')
+                    .fontColor(item.role === 'user' ? Color.White : '#111111')
                     .padding({ left: 14, right: 14, top: 10, bottom: 10 })
-                    .backgroundColor(item.role === 'user' ? '#111111' : '#F1F1F1')
+                    .backgroundColor(item.role === 'user' ? '#111111' : Color.White)
                     .borderRadius(16)
-                  if (item.role === 'user') {
-                    Blank().flexGrow(1)
-                  }
                 }
                 .width('100%')
                 .padding({ left: 16, right: 16, top: 8, bottom: 8 })
-                .justifyContent(item.role === 'user' ? FlexAlign.Start : FlexAlign.End)
+                .justifyContent(item.role === 'user' ? FlexAlign.End : FlexAlign.Start)
               }
             }, (item: ChatItem, index: number) => `${index}-${item.role}`)
           }
@@ -98,7 +92,7 @@ export struct AiAssistantPage {
         Row() {
           TextInput({ placeholder: '向番茄助手提问...', text: this.question })
             .height(44)
-            .backgroundColor('#F4F4F4')
+            .backgroundColor(Color.White)
             .borderRadius(20)
             .padding({ left: 20, right: 20 })
             .flexGrow(1)
@@ -118,6 +112,7 @@ export struct AiAssistantPage {
       }
       .width('100%')
       .height('100%')
+      .backgroundColor('#F1F3F5')
     }
     .hideTitleBar(true)
   }

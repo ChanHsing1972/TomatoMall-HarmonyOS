@@ -43,10 +43,10 @@ export struct LoginPage {
     Column() {
       Text(label)
         .fontSize(13)
-        .fontColor('#7A7A7A')
+        .fontColor('#666666')
       TextInput({ placeholder })
         .height(48)
-        .backgroundColor('#F5F5F7')
+        .backgroundColor(Color.White)
         .borderRadius(14)
         .padding({ left: 16, right: 16 })
         .onChange(onChange)
@@ -62,14 +62,14 @@ export struct LoginPage {
             Column() {
               Text('欢迎回来')
                 .fontSize(14)
-                .fontColor('#8F8F8F')
+                .fontColor('#666666')
               Text('登录番茄书城')
                 .fontSize(32)
                 .fontWeight(FontWeight.Bold)
                 .margin({ top: 4 })
               Text('继续你的阅读旅程，发现更多好书')
                 .fontSize(14)
-                .fontColor('#6D6D6D')
+                .fontColor('#666666')
                 .margin({ top: 12 })
                 .maxLines(2)
             }
@@ -81,11 +81,15 @@ export struct LoginPage {
               this.FormInput('密码', '输入登录密码', this.password, (value: string) => this.password = value);
 
               Button(this.loading ? '登录中...' : '登录')
-                .height(50)
-                .margin({ top: 32 })
-                .borderRadius(16)
+                .height(54)
+                .width('100%')
+                .margin({ top: 40 })
+                .borderRadius(27)
                 .backgroundColor('#111111')
                 .fontColor(Color.White)
+                .fontSize(16)
+                .fontWeight(FontWeight.Medium)
+                .shadow({ radius: 10, color: 'rgba(17,17,17,0.2)', offsetY: 4 })
                 .onClick(() => this.submit())
                 .enabled(!this.loading)
 
@@ -112,10 +116,10 @@ export struct LoginPage {
       }
       .width('100%')
       .height('100%')
-      .backgroundColor('#F7F7F8')
+      .backgroundColor('#F1F3F5')
     }
     .hideTitleBar(true)
-    .backgroundColor('#F7F7F8')
+    .backgroundColor('#F1F3F5')
     .width('100%')
     .height('100%')
   }

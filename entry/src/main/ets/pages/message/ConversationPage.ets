@@ -67,72 +67,119 @@ export struct ConversationPage {
     return currentId !== undefined && item.senderId === currentId;
   }
 
-  build() {
-    Column() {
-      Text(this.displayName)
-        .fontSize(20)
-        .fontWeight(FontWeight.Bold)
-        .margin({ top: 16, bottom: 12 })
-        .textAlign(TextAlign.Center)
-      if (this.loading) {
-        LoadingProgress()
-          .width(48)
-          .height(48)
-          .margin({ top: 120 })
-      } else {
-        Scroll() {
-          Column() {
-            ForEach(this.list, (item: MessageItem, index: number) => {
-              Row() {
-                if (this.isSelfMessage(item)) {
-                  Blank().flexGrow(1)
-                }
-                Column() {
-                  Text(item.content ?? '')
-                    .fontSize(15)
-                    .fontColor(this.isSelfMessage(item) ? Color.White : '#222222')
-                    .padding({ left: 14, right: 14, top: 10, bottom: 10 })
-                    .backgroundColor(this.isSelfMessage(item) ? '#111111' : '#F1F1F1')
-                    .borderRadius(16)
-                  Text(item.createdTime ?? '')
-                    .fontSize(10)
-                    .fontColor('#999999')
-                    .margin({ top: 4 })
-                }
-                if (!this.isSelfMessage(item)) {
-                  Blank().flexGrow(1)
-                }
-              }
-              .padding({ left: 24, right: 24, top: 6, bottom: 6 })
-              .justifyContent(this.isSelfMessage(item) ? FlexAlign.End : FlexAlign.Start)
-            }, (item: MessageItem, index: number) => `${item.id ?? index}`)
-          }
-          .padding({ bottom: 80 })
-        }
-        .layoutWeight(1)
+  @Consume('rootNav') rootNav: NavPathStack;
 
+  build() {
+    NavDestination() {
+      Column() {
+        // Header
         Row() {
-          TextInput({ placeholder: '输入消息...' })
-            .height(44)
-            .backgroundColor('#F4F4F4')
-            .borderRadius(20)
-            .padding({ left: 16, right: 16 })
-            .flexGrow(1)
-            .onChange((value: string) => this.content = value)
-          Button('发送')
-            .height(44)
-            .width(80)
-            .backgroundColor('#111111')
-            .fontColor(Color.White)
-            .borderRadius(16)
-            .margin({ left: 12 })
-            .onClick(() => this.sendMessage())
+          Button({ type: ButtonType.Normal }) {
+            Image($r('app.media.ic_public_back')) // Assuming this icon exists, or use text
+              .width(24)
+              .height(24)
+              .fillColor('#111111')
+          }
+          .width(40)
+          .height(40)
+          .backgroundColor(Color.Transparent)
+          .onClick(() => this.rootNav.pop())
+
+          Text(this.displayName)
+            .fontSize(18)
+            .fontWeight(FontWeight.Bold)
+            .fontColor('#111111')
+            .layoutWeight(1)
+            .textAlign(TextAlign.Center)
+            .margin({ right: 40 }) // Balance the back button
         }
-        .padding({ left: 16, right: 16, bottom: 24 })
+        .height(56)
+        .width('100%')
+        .padding({ left: 12, right: 12 })
+        .backgroundColor(Color.White)
+        .shadow({ radius: 2, color: 'rgba(0,0,0,0.05)', offsetY: 1 })
+        .zIndex(1)
+
+        if (this.loading) {
+          LoadingProgress()
+            .width(48)
+            .height(48)
+            .margin({ top: 120 })
+        } else {
+          Scroll() {
+            Column() {
+              ForEach(this.list, (item: MessageItem, index: number) => {
+                Row() {
+                  if (this.isSelfMessage(item)) {
+                    Blank().flexGrow(1)
+                  }
+                  Column() {
+                    Text(item.content ?? '')
+                      .fontSize(15)
+                      .fontColor(this.isSelfMessage(item) ? Color.White : '#111111')
+                      .padding({ left: 16, right: 16, top: 12, bottom: 12 })
+                      .backgroundColor(this.isSelfMessage(item) ? '#111111' : Color.White)
+                      .borderRadius({
+                        topLeft: 18,
+                        topRight: 18,
+                        bottomLeft: this.isSelfMessage(item) ? 18 : 4,
+                        bottomRight: this.isSelfMessage(item) ? 4 : 18
+                      })
+                      .shadow({ radius: 4, color: 'rgba(0,0,0,0.05)', offsetY: 2 })
+                    
+                    Text(item.createdTime ?? '')
+                      .fontSize(10)
+                      .fontColor('#999999')
+                      .margin({ top: 6, right: this.isSelfMessage(item) ? 4 : 0, left: this.isSelfMessage(item) ? 0 : 4 })
+                      .alignSelf(this.isSelfMessage(item) ? ItemAlign.End : ItemAlign.Start)
+                  }
+                  if (!this.isSelfMessage(item)) {
+                    Blank().flexGrow(1)
+                  }
+                }
+                .width('100%')
+                .padding({ left: 20, right: 20, top: 8, bottom: 8 })
+                .justifyContent(this.isSelfMessage(item) ? FlexAlign.End : FlexAlign.Start)
+              }, (item: MessageItem, index: number) => `${item.id ?? index}`)
+            }
+            .padding({ top: 16, bottom: 20 })
+          }
+          .layoutWeight(1)
+          .scrollBar(BarState.Off)
+
+          // Input Area
+          Row() {
+            TextInput({ placeholder: '输入消息...', text: this.content })
+              .height(44)
+              .backgroundColor('#F5F5F5')
+              .borderRadius(22)
+              .padding({ left: 20, right: 20 })
+              .flexGrow(1)
+              .onChange((value: string) => this.content = value)
+              .onSubmit(() => this.sendMessage())
+            
+            Button('发送')
+              .height(44)
+              .width(72)
+              .backgroundColor('#111111')
+              .fontColor(Color.White)
+              .borderRadius(22)
+              .margin({ left: 12 })
+              .onClick(() => this.sendMessage())
+              .enabled(this.content.length > 0)
+              .opacity(this.content.length > 0 ? 1 : 0.5)
+          }
+          .padding({ left: 16, right: 16, top: 12, bottom: 34 })
+          .backgroundColor(Color.White)
+          .shadow({ radius: 10, color: 'rgba(0,0,0,0.05)', offsetY: -2 })
+        }
       }
+      .width('100%')
+      .height('100%')
+      .backgroundColor('#F1F3F5')
     }
+    .hideTitleBar(true)
     .width('100%')
     .height('100%')
-    .backgroundColor('#FFFFFF')
   }
 }

@@ -77,6 +77,17 @@ export struct OrdersPage {
   }
 
   @Builder
+  private StatusTag(status: string): void {
+    Text(status)
+      .fontSize(11)
+      .fontColor(status === '已完成' ? '#00B578' : (status === '待付款' ? '#FF3B30' : '#666666'))
+      .backgroundColor(status === '已完成' ? '#E6F8F1' : (status === '待付款' ? '#FFF0EF' : '#F5F5F5'))
+      .padding({ left: 8, right: 8, top: 4, bottom: 4 })
+      .borderRadius(4)
+      .margin({ left: 8 })
+  }
+
+  @Builder
   private PageBody(): void {
     if (!this.isLoggedIn()) {
       Text('请先登录以查看订单')
@@ -103,42 +114,62 @@ export struct OrdersPage {
           ListItem() {
             Column() {
               Row() {
-                Text(`订单号 #${item.orderNo ?? item.id ?? ''}`)
-                  .fontSize(16)
+                Text(`订单号 ${item.orderNo ?? item.id ?? ''}`)
+                  .fontSize(14)
+                  .fontColor('#111111')
                   .fontWeight(FontWeight.Medium)
-                Text(item.status ?? '')
-                  .fontSize(12)
-                  .fontColor('#666666')
-                  .margin({ left: 8 })
+                this.StatusTag(item.status ?? '处理中')
                 Blank().layoutWeight(1)
                 Text(formatDate(item.createdTime))
                   .fontSize(12)
                   .fontColor('#999999')
               }
-              Text(`合计 ${formatPrice(item.totalAmount ?? '0')}`)
-                .fontSize(18)
-                .fontColor('#FF5C00')
-                .margin({ top: 8 })
+              .width('100%')
+              .alignItems(VerticalAlign.Center)
+
+              Divider()
+                .color('#F9F9F9')
+                .margin({ top: 12, bottom: 12 })
+
               Row() {
+                Column() {
+                  Text('订单金额')
+                    .fontSize(12)
+                    .fontColor('#999999')
+                  Text(formatPrice(item.totalAmount ?? '0'))
+                    .fontSize(20)
+                    .fontColor('#111111')
+                    .fontWeight(FontWeight.Bold)
+                    .margin({ top: 4 })
+                }
+                .alignItems(HorizontalAlign.Start)
+                
+                Blank().layoutWeight(1)
+
                 Button('删除订单')
-                  .height(36)
-                  .backgroundColor('#F0F0F0')
-                  .fontColor('#111111')
-                  .borderRadius(12)
+                  .height(32)
+                  .backgroundColor(Color.White)
+                  .fontColor('#999999')
+                  .border({ width: 1, color: '#E5E5E5' })
+                  .borderRadius(16)
+                  .fontSize(12)
                   .onClick(() => this.remove(item.id))
               }
-              .margin({ top: 10 })
+              .width('100%')
+              .alignItems(VerticalAlign.Bottom)
             }
-            .padding({ left: 24, right: 24, top: 20, bottom: 20 })
+            .padding(20)
             .backgroundColor(Color.White)
-            .borderRadius(20)
+            .borderRadius(16)
             .width('100%')
+            .shadow({ radius: 10, color: 'rgba(0,0,0,0.03)', offsetY: 2 })
           }
-          .margin({ left: 16, right: 16, top: 12, bottom: 12 })
+          .margin({ left: 16, right: 16, top: 12, bottom: 4 })
         }, (item: OrderItem, index: number) => `${item.id ?? index}`)
       }
       .layoutWeight(1)
       .scrollBar(BarState.Off)
+      .padding({ bottom: 20 })
     }
   }
 
@@ -150,7 +181,7 @@ export struct OrdersPage {
       }
       .width('100%')
       .height('100%')
-      .backgroundColor('#F4F5F9')
+      .backgroundColor('#F1F3F5')
     }
     .hideTitleBar(true)
     .width('100%')

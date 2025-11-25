@@ -141,7 +141,7 @@ export struct OrderDetailPage {
               Row() {
                 Text(`¥${item.price}`)
                   .fontSize(14)
-                  .fontColor('#111111')
+                  .fontColor('#0A84FF')
                 Text(`x${item.quantity}`)
                   .fontSize(12)
                   .fontColor('#999999')
@@ -174,7 +174,7 @@ export struct OrderDetailPage {
       Blank()
       Text(value)
         .fontSize(14)
-        .fontColor(highlight ? '#FF3B30' : '#111111')
+        .fontColor(highlight ? '#0A84FF' : '#111111')
         .fontWeight(highlight ? FontWeight.Bold : FontWeight.Regular)
     }
     .width('100%')
@@ -241,10 +241,15 @@ export struct OrderDetailPage {
           .zIndex(1)
 
           if (this.loading) {
-            LoadingProgress()
-              .width(48)
-              .height(48)
-              .margin({ top: 120 })
+            Column() {
+              LoadingProgress()
+                .width(48)
+                .height(48)
+            }
+            .width('100%')
+            .layoutWeight(1)
+            .justifyContent(FlexAlign.Center)
+            .alignItems(HorizontalAlign.Center)
           } else if (this.order) {
             Scroll() {
               Column() {
@@ -257,6 +262,16 @@ export struct OrderDetailPage {
             }
             .layoutWeight(1)
             .scrollBar(BarState.Off)
+          } else {
+            Column() {
+              Text('订单加载失败')
+                .fontSize(16)
+                .fontColor('#666666')
+            }
+            .width('100%')
+            .layoutWeight(1)
+            .justifyContent(FlexAlign.Center)
+            .alignItems(HorizontalAlign.Center)
           }
         }
         .width('100%')

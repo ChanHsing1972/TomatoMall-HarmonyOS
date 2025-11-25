@@ -53,6 +53,7 @@ export struct BookDetailPage {
     if (!this.product?.id) {
       return;
     }
+    showToast('加入购物袋成功');
     try {
       await CartService.add({
         productId: this.product.id,
@@ -194,12 +195,12 @@ export struct BookDetailPage {
                   Row() {
                     Text('¥')
                       .fontSize(16)
-                      .fontColor('#FF3B30')
+                      .fontColor('#0A84FF')
                       .fontWeight(FontWeight.Bold)
                       .margin({ bottom: 4 })
                     Text(`${this.product.price}`)
                       .fontSize(28)
-                      .fontColor('#FF3B30')
+                      .fontColor('#0A84FF')
                       .fontWeight(FontWeight.Bold)
                   }
                   .alignItems(VerticalAlign.Bottom)

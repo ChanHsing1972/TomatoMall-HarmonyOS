@@ -54,6 +54,7 @@ export struct LibraryTab {
       this.rootNav.pushPathByName('Login', undefined);
       return;
     }
+    showToast('加入购物袋成功');
     try {
       await CartService.add({
         productId: item.id,

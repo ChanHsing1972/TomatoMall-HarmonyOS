@@ -32,6 +32,7 @@ interface RawOrderItem {
   postalCode?: BackendValue;
   address?: BackendValue;
   items?: RawOrderProduct[];
+  orderItems?: RawOrderProduct[];
 }
 
 export class OrderService {
@@ -86,7 +87,7 @@ function normalizeOrder(source: RawOrderItem): OrderItem {
     createdTime: toStringValue(source.createTime),
     paymentMethod: toStringValue(source.paymentMethod),
     shippingAddress: deriveShippingAddress(source),
-    items: (source.items ?? []).map(normalizeOrderItem)
+    items: (source.orderItems ?? source.items ?? []).map(normalizeOrderItem)
   };
 }
 

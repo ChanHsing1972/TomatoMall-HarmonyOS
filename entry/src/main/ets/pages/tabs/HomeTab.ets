@@ -163,6 +163,12 @@ export struct HomeTab {
                 .fontColor('#666666')
                 .maxLines(1)
                 .margin({ top: 4 })
+
+              Text(formatPrice(item.price ?? '0'))
+                .fontSize(14)
+                .fontColor('#0A84FF')
+                .fontWeight(FontWeight.Medium)
+                .margin({ top: 4 })
             }
             .padding(10)
             .backgroundColor(Color.White) // 白色卡片

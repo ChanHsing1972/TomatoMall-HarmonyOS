@@ -228,70 +228,114 @@ export struct CartTab {
 
   @Builder
   private renderCartList(): void {
-    List() {
-      ForEach(this.cartItems, (item: CartItem, index: number) => {
-        ListItem() {
-          Column() {
-            Row() {
-              Image(item.cover ? (normalizeAssetUrl(item.cover) ?? $r('app.media.startIcon')) : $r('app.media.startIcon'))
-                .width(90)
-                .height(120)
-                .borderRadius(8)
-                .objectFit(ImageFit.Cover)
-                .onClick(() => this.openDetail(item.productId))
-                .margin({ right: 16 })
-              
-              Column() {
-                Text(item.title ?? '')
-                  .fontSize(16)
-                  .fontWeight(FontWeight.Bold)
-                  .fontColor('#111111')
-                  .maxLines(2)
-                  .textOverflow({ overflow: TextOverflow.Ellipsis })
+    Column() {
+      Text('购物袋')
+        .fontSize(34)
+        .fontWeight(FontWeight.Bold)
+        .fontColor('#111111')
+        .margin({ bottom: 4 })
+        .width('100%')
+      List() {
+        ForEach(this.cartItems, (item: CartItem, index: number) => {
+          ListItem() {
+            Column() {
+              Row() {
+                Image(item.cover ? (normalizeAssetUrl(item.cover) ?? $r('app.media.startIcon')) : $r('app.media.startIcon'))
+                  .width(90)
+                  .height(120)
+                  .borderRadius(8)
+                  .objectFit(ImageFit.Cover)
+                  .onClick(() => this.openDetail(item.productId))
+                  .margin({ right: 16 })
                 
-                Text(item.description ?? '')
-                  .fontSize(12)
-                  .fontColor('#999999')
-                  .maxLines(1)
-                  .textOverflow({ overflow: TextOverflow.Ellipsis })
-                  .margin({ top: 4 })
-                  .width('100%')
-                
-                Blank().layoutWeight(1)
-
-                Row() {
-                  Text('¥')
+                Column() {
+                  Text(item.title ?? '')
+                    .fontSize(16)
+                    .fontWeight(FontWeight.Bold)
+                    .fontColor('#111111')
+                    .maxLines(2)
+                    .textOverflow({ overflow: TextOverflow.Ellipsis })
+                  
+                  Text(item.description ?? '')
                     .fontSize(12)
-                    .fontColor('#FF3B30')
-                    .fontWeight(FontWeight.Bold)
-                    .margin({ bottom: 2 })
-                  Text(`${item.price}`)
-                    .fontSize(18)
-                    .fontColor('#FF3B30')
-                    .fontWeight(FontWeight.Bold)
+                    .fontColor('#999999')
+                    .maxLines(1)
+                    .textOverflow({ overflow: TextOverflow.Ellipsis })
+                    .margin({ top: 4 })
+                    .width('100%')
+                  
+                  Blank().layoutWeight(1)
+
+                  Row() {
+                    Text('¥')
+                      .fontSize(12)
+                      .fontColor('#0A84FF')
+                      .fontWeight(FontWeight.Bold)
+                      .margin({ bottom: 2 })
+                    Text(`${item.price}`)
+                      .fontSize(18)
+                      .fontColor('#0A84FF')
+                      .fontWeight(FontWeight.Bold)
+                  }
+                  .alignItems(VerticalAlign.Bottom)
                 }
-                .alignItems(VerticalAlign.Bottom)
+                .layoutWeight(1)
+                .height(120)
+                .alignItems(HorizontalAlign.Start)
+                .justifyContent(FlexAlign.Start)
               }
-              .layoutWeight(1)
-              .height(120)
-              .alignItems(HorizontalAlign.Start)
-              .justifyContent(FlexAlign.Start)
+              .width('100%')
+              .alignItems(VerticalAlign.Top)
+
+              // Quantity Control
+              Row() {
+                Blank().layoutWeight(1)
+                Row() {
+                  Button('-')
+                    .width(28)
+                    .height(28)
+                    .backgroundColor('#F5F5F5')
+                    .fontColor('#111111')
+                    .fontSize(14)
+                    .borderRadius(6)
+                    .onClick(() => this.updateQuantity(item, (item.quantity ?? 1) - 1))
+                  
+                  Text(`${item.quantity}`)
+                    .fontSize(14)
+                    .fontColor('#111111')
+                    .width(32)
+                    .textAlign(TextAlign.Center)
+                  
+                  Button('+')
+                    .width(28)
+                    .height(28)
+                    .backgroundColor('#111111')
+                    .fontColor(Color.White)
+                    .fontSize(14)
+                    .borderRadius(6)
+                    .onClick(() => this.updateQuantity(item, (item.quantity ?? 1) + 1))
+                }
+                .alignItems(VerticalAlign.Center)
+              }
+              .width('100%')
+              .margin({ top: 12 })
             }
-            .width('100%')
-            .alignItems(VerticalAlign.Top)
+            .padding(16)
+            .backgroundColor(Color.White)
+            .borderRadius(16)
+            .shadow({ radius: 8, color: 'rgba(0,0,0,0.03)', offsetY: 2 })
           }
-          .padding(16)
-          .backgroundColor(Color.White)
-          .borderRadius(16)
-          .shadow({ radius: 8, color: 'rgba(0,0,0,0.03)', offsetY: 2 })
-        }
-        .margin({ left: 16, right: 16, top: 12, bottom: 4 })
-        .swipeAction({ end: this.SwipeDeleteButton(item) })
-      }, (item: CartItem, index: number) => item.cartItemId ?? `${index}`)
+          .swipeAction({ end: this.SwipeDeleteButton(item) })
+        }, (item: CartItem, index: number) => item.cartItemId ?? `${index}`)
+      }
+      .layoutWeight(1)
+      .margin({ top: 12 })
+      .scrollBar(BarState.Off)
+      .padding({ bottom: 20 })
     }
+    .padding({ left: 20, right: 20, top: 20, bottom: 10 })
+    .backgroundColor('#F1F3F5')
     .layoutWeight(1)
-    .scrollBar(BarState.Off)
-    .padding({ bottom: 20 })
   }
 
   @Builder
@@ -318,7 +362,7 @@ export struct CartTab {
             .fontColor('#FF3B30')
             .fontWeight(FontWeight.Bold)
             .margin({ bottom: 2 })
-          Text(formatPrice(this.cartTotal).replace('¥', ''))
+          Text(formatPrice(this.cartTotal, ''))
             .fontSize(24)
             .fontColor('#FF3B30')
             .fontWeight(FontWeight.Bold)

@@ -1,3 +1,4 @@
+import { NavigationStore } from '../../common/navigation/NavigationStore';
 import { OrderItem } from '../../model/Order';
 import { OrderService } from '../../service/OrderService';
 import { showToast } from '../../common/utils/Toast';
@@ -58,22 +59,47 @@ export struct OrdersPage {
     }
   }
 
+  private openDetail(orderId?: number) {
+    if (!orderId) return;
+    NavigationStore.orderId = orderId.toString();
+    this.rootNav.pushPathByName('OrderDetail', undefined);
+  }
+
   @Builder
   private PageHeader(): void {
-    Row() {
-      Button('返回')
-        .height(34)
-        .width(82)
-        .backgroundColor('#F0F0F2')
-        .fontColor('#111111')
-        .borderRadius(16)
+    Stack() {
+      Row() {
+        Button({ type: ButtonType.Normal }) {
+          // Image($r('app.media.ic_public_back'))
+          Text('<')
+            .fontSize(24)
+            .fontColor('#111111')
+            .fontWeight(FontWeight.Bold)
+        }
+        .width(40)
+        .height(40)
+        .backgroundColor(Color.Transparent)
+        .borderRadius(20)
         .onClick(() => this.rootNav.pop())
+      }
+      .width('100%')
+      .justifyContent(FlexAlign.Start)
+      .padding({ left: 16 })
+      .zIndex(2)
+
       Text('订单中心')
-        .fontSize(22)
+        .fontSize(18)
         .fontWeight(FontWeight.Bold)
-        .margin({ left: 12 })
+        .fontColor('#111111')
+        .textAlign(TextAlign.Center)
+        .width('100%')
+        .alignSelf(ItemAlign.Center)
     }
-    .padding({ left: 24, right: 24, top: 20, bottom: 10 })
+    .height(56)
+    .width('100%')
+    .backgroundColor(Color.White)
+    .shadow({ radius: 2, color: 'rgba(0,0,0,0.05)', offsetY: 1 })
+    .zIndex(1)
   }
 
   @Builder
@@ -153,7 +179,11 @@ export struct OrdersPage {
                   .border({ width: 1, color: '#E5E5E5' })
                   .borderRadius(16)
                   .fontSize(12)
-                  .onClick(() => this.remove(item.id))
+                  .onClick((event) => {
+                    // Prevent bubbling if possible, but ArkTS doesn't have stopPropagation easily on Button
+                    // Actually Button onClick consumes event usually.
+                    this.remove(item.id)
+                  })
               }
               .width('100%')
               .alignItems(VerticalAlign.Bottom)
@@ -163,6 +193,7 @@ export struct OrdersPage {
             .borderRadius(16)
             .width('100%')
             .shadow({ radius: 10, color: 'rgba(0,0,0,0.03)', offsetY: 2 })
+            .onClick(() => this.openDetail(item.id))
           }
           .margin({ left: 16, right: 16, top: 12, bottom: 4 })
         }, (item: OrderItem, index: number) => `${item.id ?? index}`)

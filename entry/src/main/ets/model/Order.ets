@@ -11,6 +11,14 @@ export interface OrderPayload {
   paymentMethod: string;
 }
 
+export interface OrderProductItem {
+  productId?: string;
+  title?: string;
+  cover?: string;
+  price?: string | number;
+  quantity?: number;
+}
+
 export interface OrderItem {
   id?: number;
   orderNo?: string;
@@ -20,4 +28,5 @@ export interface OrderItem {
   createdTime?: string;
   paymentMethod?: string;
   shippingAddress?: ShippingAddress;
+  items?: OrderProductItem[];
 }

@@ -5,6 +5,7 @@ import { RegisterPage } from './auth/RegisterPage';
 import { BookDetailPage } from './product/BookDetailPage';
 import { ReaderPage } from './product/ReaderPage';
 import { OrdersPage } from './orders/OrdersPage';
+import { OrderDetailPage } from './orders/OrderDetailPage';
 import { CouponCenterPage } from './orders/CouponCenterPage';
 import { MessageCenterPage } from './message/MessageCenterPage';
 import { ConversationPage } from './message/ConversationPage';
@@ -32,6 +33,8 @@ export struct Index {
       ReaderPage();
     } else if (name === 'Orders') {
       OrdersPage();
+    } else if (name === 'OrderDetail') {
+      OrderDetailPage();
     } else if (name === 'Coupons') {
       CouponCenterPage();
     } else if (name === 'Messages') {

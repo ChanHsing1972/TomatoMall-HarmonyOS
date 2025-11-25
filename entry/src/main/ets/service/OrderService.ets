@@ -1,6 +1,6 @@
 import { httpClient } from '../common/network/HttpClient';
 import { ApiPaths } from '../common/config/AppConfig';
-import { OrderItem, ShippingAddress } from '../model/Order';
+import { OrderItem, ShippingAddress, OrderProductItem } from '../model/Order';
 
 type BackendValue = string | number | boolean | null | undefined;
 
@@ -9,6 +9,14 @@ interface RawShippingAddress {
   telephone?: BackendValue;
   postalCode?: BackendValue;
   address?: BackendValue;
+}
+
+interface RawOrderProduct {
+  productId?: BackendValue;
+  title?: BackendValue;
+  cover?: BackendValue;
+  price?: BackendValue;
+  quantity?: BackendValue;
 }
 
 interface RawOrderItem {
@@ -23,6 +31,7 @@ interface RawOrderItem {
   telephone?: BackendValue;
   postalCode?: BackendValue;
   address?: BackendValue;
+  items?: RawOrderProduct[];
 }
 
 export class OrderService {
@@ -31,9 +40,21 @@ export class OrderService {
     return (response.data ?? []).map((item) => normalizeOrder(item));
   }
 
+  static async detail(orderId: string): Promise<OrderItem> {
+    const response = await httpClient.get<RawOrderItem>(`${ApiPaths.orders}/${orderId}`, undefined, true);
+    return normalizeOrder(ensureValue(response.data, '获取订单详情失败'));
+  }
+
   static async delete(orderId: string): Promise<boolean> {
     const response = await httpClient.delete<boolean>(`${ApiPaths.orders}/${orderId}`, true);
     return ensureValue(response.data, '删除订单失败');
+  }
+
+  static async pay(orderId: string, paymentMethod: string): Promise<boolean> {
+    // Mock payment API or real one if available
+    // Assuming POST /api/orders/{id}/pay
+    const response = await httpClient.post<boolean>(`${ApiPaths.orders}/${orderId}/pay`, paymentMethod, true);
+    return ensureValue(response.data, '支付失败');
   }
 
   static async applyCoupon(orderId: number, couponId: number): Promise<string> {
@@ -64,7 +85,18 @@ function normalizeOrder(source: RawOrderItem): OrderItem {
     status: toStringValue(source.status),
     createdTime: toStringValue(source.createTime),
     paymentMethod: toStringValue(source.paymentMethod),
-    shippingAddress: deriveShippingAddress(source)
+    shippingAddress: deriveShippingAddress(source),
+    items: (source.items ?? []).map(normalizeOrderItem)
+  };
+}
+
+function normalizeOrderItem(source: RawOrderProduct): OrderProductItem {
+  return {
+    productId: toStringValue(source.productId),
+    title: toStringValue(source.title),
+    cover: toStringValue(source.cover),
+    price: toNumber(source.price) ?? toStringValue(source.price),
+    quantity: toNumber(source.quantity)
   };
 }
 

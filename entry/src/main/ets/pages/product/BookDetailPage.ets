@@ -7,6 +7,7 @@ import { showToast } from '../../common/utils/Toast';
 import { formatPrice } from '../../common/utils/Formatter';
 import { NavigationStore } from '../../common/navigation/NavigationStore';
 import { CartFeedbackOverlay } from '../../common/components/CartFeedbackOverlay';
+import { normalizeAssetUrl } from '../../common/utils/Url';
 
 @Component
 export struct BookDetailPage {
@@ -103,22 +104,42 @@ export struct BookDetailPage {
     NavDestination() {
       Stack() {
         Column() {
-          Row() {
-            Button('返回')
-              .height(34)
-              .width(72)
-              .backgroundColor('#F0F0F2')
-              .fontColor('#111111')
-              .borderRadius(16)
+          // Header
+          Stack() {
+            Row() {
+              Button({ type: ButtonType.Normal }) {
+                // Image($r('app.media.ic_public_back'))
+                Text('<')
+                  .fontSize(24)
+                  .fontColor('#111111')
+                  .fontWeight(FontWeight.Bold)
+              }
+              .width(40)
+              .height(40)
+              .backgroundColor(Color.Transparent)
+              .borderRadius(20)
               .onClick(() => this.rootNav.pop())
+            }
+            .width('100%')
+            .justifyContent(FlexAlign.Start)
+            .padding({ left: 16 })
+            .zIndex(2)
+
             Text(this.product?.title ?? '图书详情')
               .fontSize(18)
-              .fontWeight(FontWeight.Medium)
-              .margin({ left: 16 })
+              .fontWeight(FontWeight.Bold)
+              .fontColor('#111111')
+              .textAlign(TextAlign.Center)
+              .width('60%')
               .maxLines(1)
               .textOverflow({ overflow: TextOverflow.Ellipsis })
+              .alignSelf(ItemAlign.Center)
           }
-          .padding({ left: 24, right: 24, top: 20, bottom: 10 })
+          .height(56)
+          .width('100%')
+          .backgroundColor(Color.White)
+          .shadow({ radius: 2, color: 'rgba(0,0,0,0.05)', offsetY: 1 })
+          .zIndex(1)
 
           if (this.loading) {
             LoadingProgress()
@@ -143,16 +164,16 @@ export struct BookDetailPage {
               Column() {
                 // Cover Image with Shadow
                 Column() {
-                  Image(this.product.cover ?? '')
-                    .width(200)
-                    .height(280)
+                  Image(this.product.cover ? (normalizeAssetUrl(this.product.cover) ?? $r('app.media.startIcon')) : $r('app.media.startIcon'))
+                    .width(180)
+                    .height(260)
                     .objectFit(ImageFit.Cover)
                     .borderRadius(12)
                     .shadow({ radius: 20, color: 'rgba(0,0,0,0.15)', offsetY: 10 })
                 }
                 .width('100%')
                 .alignItems(HorizontalAlign.Center)
-                .margin({ top: 20, bottom: 30 })
+                .margin({ top: 24, bottom: 32 })
 
                 // Info Card
                 Column() {
@@ -168,6 +189,7 @@ export struct BookDetailPage {
                     .fontColor('#666666')
                     .margin({ top: 8 })
                     .width('100%')
+                    .lineHeight(20)
 
                   Row() {
                     Text('¥')
@@ -216,8 +238,9 @@ export struct BookDetailPage {
                   Text(this.product.detail ?? '--')
                     .fontSize(15)
                     .fontColor('#444444')
-                    .lineHeight(24)
-                    .textAlign(TextAlign.JUSTIFY)
+                    .lineHeight(26)
+                    .textAlign(TextAlign.Start)
+                    .width('100%')
                 }
                 .padding(24)
                 .backgroundColor(Color.White)

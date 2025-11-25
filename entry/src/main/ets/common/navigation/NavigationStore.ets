@@ -4,4 +4,5 @@ export class NavigationStore {
   static readerChapterId: string = '';
   static conversationUserId: number = 0;
   static conversationUserName: string = '';
+  static orderId: string = '';
 }

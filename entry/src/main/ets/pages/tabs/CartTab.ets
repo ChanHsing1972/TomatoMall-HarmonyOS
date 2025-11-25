@@ -6,6 +6,7 @@ import { showToast } from '../../common/utils/Toast';
 import { formatPrice } from '../../common/utils/Formatter';
 import { NavigationStore } from '../../common/navigation/NavigationStore';
 import { ACTIVE_TAB_KEY } from '../../common/storage/StorageKeys';
+import { normalizeAssetUrl } from '../../common/utils/Url';
 
 @Component
 export struct CartTab {
@@ -232,66 +233,76 @@ export struct CartTab {
         ListItem() {
           Column() {
             Row() {
-              Image(item.cover ?? '')
-                .width(100)
-                .height(132)
-                .borderRadius(16)
+              Image(item.cover ? (normalizeAssetUrl(item.cover) ?? $r('app.media.startIcon')) : $r('app.media.startIcon'))
+                .width(90)
+                .height(120)
+                .borderRadius(8)
                 .objectFit(ImageFit.Cover)
                 .onClick(() => this.openDetail(item.productId))
-                .margin({ right: 12 })
+                .margin({ right: 16 })
+              
               Column() {
                 Text(item.title ?? '')
-                  .fontSize(18)
-                  .fontWeight(FontWeight.Medium)
+                  .fontSize(16)
+                  .fontWeight(FontWeight.Bold)
+                  .fontColor('#111111')
                   .maxLines(2)
                   .textOverflow({ overflow: TextOverflow.Ellipsis })
+                
                 Text(item.description ?? '')
                   .fontSize(12)
-                  .fontColor('#666666')
-                  .maxLines(2)
-                  .margin({ top: 6 })
-                Text(formatPrice(item.price))
-                  .fontSize(17)
-                  .fontWeight(FontWeight.Medium)
-                  .fontColor('#111111')
-                  .margin({ top: 8 })
+                  .fontColor('#999999')
+                  .maxLines(1)
+                  .textOverflow({ overflow: TextOverflow.Ellipsis })
+                  .margin({ top: 4 })
+                  .width('100%')
+                
+                Blank().layoutWeight(1)
+
                 Row() {
-                  Button('-')
-                    .height(36)
-                    .width(36)
-                    .backgroundColor('#F0F0F2')
-                    .fontColor('#111111')
-                    .onClick(() => this.updateQuantity(item, (item.quantity ?? 0) - 1))
-                  Text(`${item.quantity ?? 0}`)
-                    .width(40)
-                    .textAlign(TextAlign.Center)
-                    .fontSize(16)
-                  Button('+')
-                    .height(36)
-                    .width(36)
-                    .backgroundColor('#111111')
-                    .fontColor(Color.White)
-                    .onClick(() => this.updateQuantity(item, (item.quantity ?? 0) + 1))
-                  Button('移除')
-                    .height(36)
-                    .backgroundColor(Color.Transparent)
+                  Text('¥')
+                    .fontSize(12)
                     .fontColor('#FF3B30')
-                    .onClick(() => this.removeItem(item))
+                    .fontWeight(FontWeight.Bold)
+                    .margin({ bottom: 2 })
+                  Text(`${item.price}`)
+                    .fontSize(18)
+                    .fontColor('#FF3B30')
+                    .fontWeight(FontWeight.Bold)
                 }
-                .margin({ top: 10 })
+                .alignItems(VerticalAlign.Bottom)
               }
-              .flexGrow(1)
+              .layoutWeight(1)
+              .height(120)
               .alignItems(HorizontalAlign.Start)
+              .justifyContent(FlexAlign.Start)
             }
+            .width('100%')
+            .alignItems(VerticalAlign.Top)
           }
-          .padding({ left: 20, right: 20, top: 22, bottom: 22 })
+          .padding(16)
           .backgroundColor(Color.White)
-          .borderRadius(26)
-          .margin({ left: 18, right: 18, top: 12, bottom: 12 })
+          .borderRadius(16)
+          .shadow({ radius: 8, color: 'rgba(0,0,0,0.03)', offsetY: 2 })
         }
+        .margin({ left: 16, right: 16, top: 12, bottom: 4 })
+        .swipeAction({ end: this.SwipeDeleteButton(item) })
       }, (item: CartItem, index: number) => item.cartItemId ?? `${index}`)
     }
     .layoutWeight(1)
+    .scrollBar(BarState.Off)
+    .padding({ bottom: 20 })
+  }
+
+  @Builder
+  private SwipeDeleteButton(item: CartItem): void {
+    Button('删除')
+      .backgroundColor('#FF3B30')
+      .fontColor(Color.White)
+      .width(80)
+      .height('100%')
+      .type(ButtonType.Normal)
+      .onClick(() => this.removeItem(item))
   }
 
   @Builder
@@ -301,21 +312,36 @@ export struct CartTab {
         Text('合计')
           .fontSize(12)
           .fontColor('#666666')
-        Text(formatPrice(this.cartTotal))
-          .fontSize(24)
-          .fontWeight(FontWeight.Bold)
+        Row() {
+          Text('¥')
+            .fontSize(14)
+            .fontColor('#FF3B30')
+            .fontWeight(FontWeight.Bold)
+            .margin({ bottom: 2 })
+          Text(formatPrice(this.cartTotal).replace('¥', ''))
+            .fontSize(24)
+            .fontColor('#FF3B30')
+            .fontWeight(FontWeight.Bold)
+        }
+        .alignItems(VerticalAlign.Bottom)
       }
-      .flexGrow(1)
-      Button('结算')
-        .height(48)
-        .width(160)
+      .alignItems(HorizontalAlign.Start)
+      .layoutWeight(1)
+
+      Button('立即结算')
+        .height(44)
+        .width(140)
         .backgroundColor('#111111')
         .fontColor(Color.White)
-        .borderRadius(18)
+        .borderRadius(22)
+        .fontSize(16)
+        .fontWeight(FontWeight.Medium)
+        .shadow({ radius: 8, color: 'rgba(17,17,17,0.2)', offsetY: 4 })
         .onClick(() => this.checkout())
     }
-    .padding({ left: 28, right: 28, top: 16, bottom: 28 })
+    .padding({ left: 24, right: 24, top: 12, bottom: 34 })
     .backgroundColor(Color.White)
+    .shadow({ radius: 20, color: 'rgba(0,0,0,0.05)', offsetY: -5 })
   }
 
   build() {

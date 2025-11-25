@@ -207,8 +207,10 @@ export struct HomeTab {
                 .fontSize(13)
                 .fontColor('#666666')
                 .maxLines(2)
+                .textOverflow({ overflow: TextOverflow.Ellipsis })
                 .margin({ top: 4 })
-                
+                .width('100%')
+              
               Blank()
               
               Row() {
@@ -219,7 +221,7 @@ export struct HomeTab {
             }
             .alignItems(HorizontalAlign.Start)
             .height(80)
-            .flexGrow(1)
+            .layoutWeight(1)
           }
           .padding(16)
           .backgroundColor(Color.White)

@@ -5,6 +5,7 @@ import { NavigationStore } from '../../common/navigation/NavigationStore';
 
 @Component
 export struct ReaderPage {
+  @Consume('rootNav') rootNav: NavPathStack;
   @State chapters: ChapterItem[] = [];
   @State currentChapter?: ChapterItem = undefined;
   @State loading: boolean = true;
@@ -62,8 +63,46 @@ export struct ReaderPage {
     this.loadChapter(match.chapterId);
   }
 
+  @Builder
+  private PageHeader(): void {
+    Stack() {
+      Row() {
+        Button({ type: ButtonType.Normal }) {
+          // Image($r('app.media.ic_public_back'))
+          Text('<')
+            .fontSize(24)
+            .fontColor('#111111')
+            .fontWeight(FontWeight.Bold)
+        }
+        .width(40)
+        .height(40)
+        .backgroundColor(Color.Transparent)
+        .borderRadius(20)
+        .onClick(() => this.rootNav.pop())
+      }
+      .width('100%')
+      .justifyContent(FlexAlign.Start)
+      .padding({ left: 16 })
+      .zIndex(2)
+
+      Text('阅读')
+        .fontSize(18)
+        .fontWeight(FontWeight.Bold)
+        .fontColor('#111111')
+        .textAlign(TextAlign.Center)
+        .width('100%')
+        .alignSelf(ItemAlign.Center)
+    }
+    .height(56)
+    .width('100%')
+    .backgroundColor(Color.White)
+    .shadow({ radius: 2, color: 'rgba(0,0,0,0.05)', offsetY: 1 })
+    .zIndex(1)
+  }
+
   build() {
     Column() {
+      this.PageHeader()
       if (this.loading) {
         LoadingProgress()
           .width(48)

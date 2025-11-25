@@ -60,21 +60,40 @@ export struct CouponCenterPage {
   }
 
   @Builder
-  private renderHeader(): void {
-    Row() {
-      Button('返回')
-        .height(34)
-        .width(82)
-        .backgroundColor('#F0F0F2')
-        .fontColor('#111111')
-        .borderRadius(16)
+  private PageHeader(): void {
+    Stack() {
+      Row() {
+        Button({ type: ButtonType.Normal }) {
+          // Image($r('app.media.ic_public_back'))
+          Text('<')
+            .fontSize(24)
+            .fontColor('#111111')
+            .fontWeight(FontWeight.Bold)
+        }
+        .width(40)
+        .height(40)
+        .backgroundColor(Color.Transparent)
+        .borderRadius(20)
         .onClick(() => this.rootNav.pop())
+      }
+      .width('100%')
+      .justifyContent(FlexAlign.Start)
+      .padding({ left: 16 })
+      .zIndex(2)
+
       Text('优惠券中心')
-        .fontSize(22)
+        .fontSize(18)
         .fontWeight(FontWeight.Bold)
-        .margin({ left: 12 })
+        .fontColor('#111111')
+        .textAlign(TextAlign.Center)
+        .width('100%')
+        .alignSelf(ItemAlign.Center)
     }
-    .padding({ left: 24, right: 24, top: 20, bottom: 10 })
+    .height(56)
+    .width('100%')
+    .backgroundColor(Color.White)
+    .shadow({ radius: 2, color: 'rgba(0,0,0,0.05)', offsetY: 1 })
+    .zIndex(1)
   }
 
   @Builder
@@ -276,7 +295,7 @@ export struct CouponCenterPage {
   build() {
     NavDestination() {
       Column() {
-        this.renderHeader();
+        this.PageHeader();
         this.renderBody();
       }
       .width('100%')

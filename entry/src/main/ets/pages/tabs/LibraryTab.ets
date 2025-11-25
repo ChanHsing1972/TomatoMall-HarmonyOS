@@ -173,8 +173,10 @@ export struct LibraryTab {
                       .fontSize(13)
                       .fontColor('#666666')
                       .maxLines(2)
+                      .textOverflow({ overflow: TextOverflow.Ellipsis })
                       .margin({ top: 4 })
                       .lineHeight(18)
+                      .width('100%')
                     Blank()
                     Row() {
                       Text(formatPrice(item.price ?? '0'))
@@ -192,7 +194,7 @@ export struct LibraryTab {
                     }
                     .width('100%')
                   }
-                  .flexGrow(1)
+                  .layoutWeight(1)
                   .height(110)
                   .justifyContent(FlexAlign.SpaceBetween)
                   .alignItems(HorizontalAlign.Start)

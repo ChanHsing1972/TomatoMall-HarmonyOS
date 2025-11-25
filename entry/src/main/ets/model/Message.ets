@@ -7,4 +7,6 @@ export interface MessageItem {
   createdTime?: string;
   senderName?: string;
   receiverName?: string;
+  senderAvatar?: string;
+  receiverAvatar?: string;
 }

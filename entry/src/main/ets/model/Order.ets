@@ -13,7 +13,9 @@ export interface OrderPayload {
 
 export interface OrderItem {
   id?: number;
-  totalAmount?: string;
+  orderNo?: string;
+  totalAmount?: string | number;
+  payAmount?: string | number;
   status?: string;
   createdTime?: string;
   paymentMethod?: string;

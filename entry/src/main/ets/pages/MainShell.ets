@@ -17,17 +17,18 @@ export struct MainShell {
     Column() {
       Text(title)
         .fontSize(12)
-        .fontColor(this.currentIndex === index ? Color.Black : '#999999')
+        .fontColor(this.currentIndex === index ? Color.White : '#8E8E93')
         .fontWeight(this.currentIndex === index ? FontWeight.Medium : FontWeight.Regular)
         .padding({ top: 4, bottom: 4, left: 8, right: 8 })
     }
-    .height(36)
+    .height(50)
+    .justifyContent(FlexAlign.Center)
     .backgroundColor(Color.Transparent)
   }
 
   build() {
     Column() {
-      Tabs({ controller: this.tabsController, index: this.currentIndex }) {
+      Tabs({ controller: this.tabsController, index: this.currentIndex, barPosition: BarPosition.End }) {
         TabContent() {
           HomeTab();
         }
@@ -51,9 +52,11 @@ export struct MainShell {
       .onChange((index: number) => {
         this.currentIndex = index;
       })
+      .backgroundColor('#000000')
+      .barBackgroundColor('#1C1C1E')
     }
     .width('100%')
     .height('100%')
-    .backgroundColor('#F5F6F8')
+    .backgroundColor('#000000')
   }
 }

@@ -1,11 +1,34 @@
 import { httpClient } from '../common/network/HttpClient';
 import { ApiPaths } from '../common/config/AppConfig';
-import { OrderItem } from '../model/Order';
+import { OrderItem, ShippingAddress } from '../model/Order';
+
+type BackendValue = string | number | boolean | null | undefined;
+
+interface RawShippingAddress {
+  name?: BackendValue;
+  telephone?: BackendValue;
+  postalCode?: BackendValue;
+  address?: BackendValue;
+}
+
+interface RawOrderItem {
+  orderId?: BackendValue;
+  totalAmount?: BackendValue;
+  payAmount?: BackendValue;
+  status?: BackendValue;
+  createTime?: BackendValue;
+  paymentMethod?: BackendValue;
+  shippingAddress?: RawShippingAddress;
+  name?: BackendValue;
+  telephone?: BackendValue;
+  postalCode?: BackendValue;
+  address?: BackendValue;
+}
 
 export class OrderService {
   static async list(): Promise<OrderItem[]> {
-    const response = await httpClient.get<OrderItem[]>(ApiPaths.orders, undefined, true);
-    return response.data ?? [];
+    const response = await httpClient.get<RawOrderItem[]>(ApiPaths.orders, undefined, true);
+    return (response.data ?? []).map((item) => normalizeOrder(item));
   }
 
   static async delete(orderId: string): Promise<boolean> {
@@ -29,4 +52,59 @@ function ensureValue<T>(value: T | undefined, message: string): T {
     throw new Error(message);
   }
   return value;
+}
+
+function normalizeOrder(source: RawOrderItem): OrderItem {
+  return {
+    id: toNumber(source.orderId),
+    orderNo: toStringValue(source.orderId),
+    totalAmount:
+      toNumber(source.payAmount ?? source.totalAmount) ?? toNumber(source.totalAmount) ?? toStringValue(source.totalAmount),
+    payAmount: toNumber(source.payAmount) ?? toStringValue(source.payAmount),
+    status: toStringValue(source.status),
+    createdTime: toStringValue(source.createTime),
+    paymentMethod: toStringValue(source.paymentMethod),
+    shippingAddress: deriveShippingAddress(source)
+  };
+}
+
+function deriveShippingAddress(source: RawOrderItem): ShippingAddress | undefined {
+  if (source.shippingAddress) {
+    return {
+      name: toStringValue(source.shippingAddress.name),
+      telephone: toStringValue(source.shippingAddress.telephone),
+      postalCode: toStringValue(source.shippingAddress.postalCode),
+      address: toStringValue(source.shippingAddress.address)
+    };
+  }
+  if (source.name || source.telephone || source.postalCode || source.address) {
+    return {
+      name: toStringValue(source.name),
+      telephone: toStringValue(source.telephone),
+      postalCode: toStringValue(source.postalCode),
+      address: toStringValue(source.address)
+    };
+  }
+  return undefined;
+}
+
+function toStringValue(value: BackendValue): string | undefined {
+  if (value === undefined || value === null) {
+    return undefined;
+  }
+  if (typeof value === 'string') {
+    return value;
+  }
+  return `${value}`;
+}
+
+function toNumber(value: BackendValue): number | undefined {
+  if (value === undefined || value === null) {
+    return undefined;
+  }
+  if (typeof value === 'number') {
+    return value;
+  }
+  const num = Number(value);
+  return isNaN(num) ? undefined : num;
 }

@@ -4,9 +4,17 @@ import { CartItem, CartList } from '../model/Cart';
 import { OrderPayload } from '../model/Order';
 
 export class CartService {
-  static async fetchList(): Promise<CartItem[]> {
+  static async fetchList(): Promise<CartList> {
     const response = await httpClient.get<CartList>(ApiPaths.cart, undefined, true);
-    return response.data?.items ?? [];
+    const data = response.data;
+    if (!data) {
+      return { items: [], total: 0, totalAmount: 0 };
+    }
+    return {
+      items: data.items ?? [],
+      total: data.total,
+      totalAmount: data.totalAmount
+    };
   }
 
   static async add(item: CartItem): Promise<CartItem> {

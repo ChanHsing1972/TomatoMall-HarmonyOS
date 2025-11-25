@@ -11,4 +11,6 @@ export interface CartItem {
 
 export interface CartList {
   items: CartItem[];
+  total?: number;
+  totalAmount?: string | number;
 }

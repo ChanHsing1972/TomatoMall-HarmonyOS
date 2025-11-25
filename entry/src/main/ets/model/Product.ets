@@ -8,6 +8,7 @@ export interface ProductSpec {
 export interface Product {
   id?: string;
   title?: string;
+  author?: string;
   price?: string;
   rate?: number;
   description?: string;

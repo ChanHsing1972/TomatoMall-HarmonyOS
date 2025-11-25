@@ -9,6 +9,7 @@ import { CouponCenterPage } from './orders/CouponCenterPage';
 import { MessageCenterPage } from './message/MessageCenterPage';
 import { ConversationPage } from './message/ConversationPage';
 import { AiAssistantPage } from './tools/AiAssistantPage';
+import { ProfileEditPage } from './profile/ProfileEditPage';
 
 @Entry
 @Component
@@ -39,6 +40,8 @@ export struct Index {
       ConversationPage();
     } else if (name === 'AiAssistant') {
       AiAssistantPage();
+    } else if (name === 'ProfileEdit') {
+      ProfileEditPage();
     } else {
       Column() {
         Text('暂未实现的页面')

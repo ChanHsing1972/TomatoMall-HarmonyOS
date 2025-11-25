@@ -1,9 +1,13 @@
 export interface CouponItem {
-  id?: number;
+  id?: string;
   name?: string;
   description?: string;
-  amount?: string;
-  threshold?: string;
+  type?: string;
+  value?: string | number;
+  minimumSpend?: string | number;
+  startDate?: string;
+  endDate?: string;
   status?: string;
-  expireTime?: string;
+  receiveTime?: string;
+  useTime?: string;
 }

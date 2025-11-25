@@ -116,6 +116,5 @@ export struct ReaderPage {
     }
     .width('100%')
     .height('100%')
-    .backgroundColor('#FFFFFF')
   }
 }

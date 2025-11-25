@@ -1,6 +1,6 @@
 import { CartItem } from '../../model/Cart';
 import { CartService } from '../../service/CartService';
-import { SessionManager, TOKEN_KEY } from '../../common/storage/SessionManager';
+import { SessionManager, TOKEN_KEY, CART_SYNC_KEY } from '../../common/storage/SessionManager';
 import { OrderPayload } from '../../model/Order';
 import { showToast } from '../../common/utils/Toast';
 import { formatPrice } from '../../common/utils/Formatter';
@@ -12,9 +12,11 @@ export struct CartTab {
   @Consume('rootNav') rootNav: NavPathStack;
   @StorageLink(ACTIVE_TAB_KEY) activeTabIndex: number = 0;
   @StorageLink(TOKEN_KEY) @Watch('handleTokenChange') tokenSnapshot: string = '';
+  @StorageLink(CART_SYNC_KEY) @Watch('handleCartSync') cartSyncSignal: string = '';
 
   @State cartItems: CartItem[] = [];
   @State loading: boolean = false;
+  @State cartTotal: number = 0;
 
   aboutToAppear(): void {
     this.refreshCartForAuthStatus();
@@ -30,7 +32,14 @@ export struct CartTab {
       return;
     }
     this.cartItems = [];
+    this.cartTotal = 0;
     SessionManager.setCartBadge(0);
+  }
+
+  private handleCartSync(): void {
+    if (this.hasToken()) {
+      this.loadCart();
+    }
   }
 
   private hasToken(): boolean {
@@ -40,9 +49,12 @@ export struct CartTab {
   private async loadCart() {
     this.loading = true;
     try {
-      const items = await CartService.fetchList();
+      const summary = await CartService.fetchList();
+      const items = summary.items ?? [];
       this.cartItems = items;
-      SessionManager.setCartBadge(items.length);
+      this.cartTotal = this.resolveTotalAmount(summary.totalAmount, items);
+      const badge = typeof summary.total === 'number' ? summary.total : this.computeBadge(items);
+      SessionManager.setCartBadge(badge);
     } catch (err) {
       console.error('load cart failed', err);
       showToast('加载购物袋失败');
@@ -51,11 +63,32 @@ export struct CartTab {
     }
   }
 
-  private get totalAmount(): number {
-    return this.cartItems.reduce((sum, item) => {
+  private resolveTotalAmount(value: string | number | undefined, items: CartItem[]): number {
+    if (typeof value === 'number') {
+      return value;
+    }
+    if (typeof value === 'string') {
+      const numeric = Number(value);
+      if (!isNaN(numeric)) {
+        return numeric;
+      }
+    }
+    return this.computeFallbackTotal(items);
+  }
+
+  private computeFallbackTotal(items: CartItem[]): number {
+    return items.reduce((sum, item) => {
       const price = Number(item.price ?? 0);
-      return sum + price * (item.quantity ?? 0);
+      const quantity = item.quantity ?? 0;
+      if (isNaN(price) || isNaN(quantity)) {
+        return sum;
+      }
+      return sum + price * quantity;
     }, 0);
+  }
+
+  private computeBadge(items: CartItem[]): number {
+    return items.reduce((sum, item) => sum + (item.quantity ?? 0), 0);
   }
 
   private async updateQuantity(item: CartItem, quantity: number) {
@@ -122,6 +155,7 @@ export struct CartTab {
       await CartService.checkout(payload);
       showToast('结算成功');
       await this.loadCart();
+      SessionManager.emitCartSync();
       this.rootNav.pushPathByName('Orders', undefined);
     } catch (err) {
       console.error('checkout failed', err);
@@ -267,7 +301,7 @@ export struct CartTab {
         Text('合计')
           .fontSize(12)
           .fontColor('#6D6D6D')
-        Text(formatPrice(this.totalAmount))
+        Text(formatPrice(this.cartTotal))
           .fontSize(24)
           .fontWeight(FontWeight.Bold)
       }

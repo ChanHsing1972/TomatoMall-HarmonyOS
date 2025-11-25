@@ -1,19 +1,29 @@
 import { MessageItem } from '../../model/Message';
 import { MessageService } from '../../service/MessageService';
-import { SessionManager } from '../../common/storage/SessionManager';
+import { SessionManager, TOKEN_KEY } from '../../common/storage/SessionManager';
 import { showToast } from '../../common/utils/Toast';
 import { NavigationStore } from '../../common/navigation/NavigationStore';
 
 @Component
 export struct MessageCenterPage {
   @Consume('rootNav') rootNav: NavPathStack;
+  @StorageLink(TOKEN_KEY) @Watch('handleTokenChange') tokenSnapshot: string = '';
   @State list: MessageItem[] = [];
   @State loading: boolean = true;
 
   aboutToAppear(): void {
-    if (SessionManager.hasLogin()) {
+    this.resolveMessages();
+  }
+
+  private handleTokenChange(): void {
+    this.resolveMessages();
+  }
+
+  private resolveMessages(): void {
+    if (this.isLoggedIn()) {
       this.loadData();
     } else {
+      this.list = [];
       this.loading = false;
     }
   }
@@ -47,62 +57,98 @@ export struct MessageCenterPage {
     return SessionManager.getUser()?.id;
   }
 
-  build() {
-    Column() {
-      if (!SessionManager.hasLogin()) {
-        Text('请登录后查看消息')
-          .fontSize(16)
-          .fontColor('#666666')
-          .margin({ top: 120 })
-          .width('100%')
-          .textAlign(TextAlign.Center)
-      } else if (this.loading) {
-        LoadingProgress()
-          .width(48)
-          .height(48)
-          .margin({ top: 120 })
-      } else if (this.list.length === 0) {
-        Text('暂无私信记录')
-          .fontSize(16)
-          .fontColor('#666666')
-          .margin({ top: 120 })
-          .width('100%')
-          .textAlign(TextAlign.Center)
-      } else {
-        Scroll() {
-          Column() {
-            ForEach(this.list, (item: MessageItem, index: number) => {
-              Row() {
-                Column() {
-                  Text((item.senderId === this.selfId() ? item.receiverName : item.senderName) ?? '用户')
-                    .fontSize(16)
-                    .fontWeight(FontWeight.Medium)
-                  Text(item.content ?? '')
-                    .fontSize(13)
-                    .fontColor('#666666')
-                    .maxLines(2)
-                    .textOverflow({ overflow: TextOverflow.Ellipsis })
-                    .margin({ top: 4 })
-                }
-                .flexGrow(1)
-                Text(item.createdTime ?? '')
-                  .fontSize(12)
-                  .fontColor('#999999')
-              }
-              .padding({ left: 20, right: 20, top: 16, bottom: 16 })
-              .backgroundColor(Color.White)
-              .borderRadius(18)
-              .margin({ left: 16, right: 16, top: 12 })
-              .onClick(() => this.openConversation(item))
-            }, (item: MessageItem, index: number) => `${item.id ?? index}`)
-          }
-          .padding({ bottom: 40 })
-        }
-        .layoutWeight(1)
-      }
+  private isLoggedIn(): boolean {
+    return this.tokenSnapshot !== undefined && this.tokenSnapshot.length > 0;
+  }
+
+  @Builder
+  private PageHeader(): void {
+    Row() {
+      Button('返回')
+        .height(34)
+        .width(82)
+        .backgroundColor('#F0F0F2')
+        .fontColor('#111111')
+        .borderRadius(16)
+        .onClick(() => this.rootNav.pop())
+      Text('消息中心')
+        .fontSize(22)
+        .fontWeight(FontWeight.Bold)
+        .margin({ left: 12 })
     }
+    .padding({ left: 24, right: 24, top: 20, bottom: 10 })
+  }
+
+  @Builder
+  private PageBody(): void {
+    if (!this.isLoggedIn()) {
+      Text('请登录后查看消息')
+        .fontSize(16)
+        .fontColor('#666666')
+        .margin({ top: 120 })
+        .width('100%')
+        .textAlign(TextAlign.Center)
+    } else if (this.loading) {
+      LoadingProgress()
+        .width(48)
+        .height(48)
+        .margin({ top: 120 })
+    } else if (this.list.length === 0) {
+      Text('暂无私信记录')
+        .fontSize(16)
+        .fontColor('#666666')
+        .margin({ top: 120 })
+        .width('100%')
+        .textAlign(TextAlign.Center)
+    } else {
+      List() {
+        ForEach(this.list, (item: MessageItem, index: number) => {
+          ListItem() {
+            Row() {
+              Column() {
+                Text((item.senderId === this.selfId() ? item.receiverName : item.senderName) ?? '用户')
+                  .fontSize(16)
+                  .fontWeight(FontWeight.Medium)
+                Text(item.content ?? '')
+                  .fontSize(13)
+                  .fontColor('#666666')
+                  .maxLines(2)
+                  .textOverflow({ overflow: TextOverflow.Ellipsis })
+                  .margin({ top: 4 })
+              }
+              .flexGrow(1)
+              .alignItems(HorizontalAlign.Start)
+              Text(item.createdTime ?? '')
+                .fontSize(12)
+                .fontColor('#999999')
+            }
+            .padding({ left: 20, right: 20, top: 16, bottom: 16 })
+            .backgroundColor(Color.White)
+            .borderRadius(18)
+            .width('100%')
+            .onClick(() => this.openConversation(item))
+          }
+          .margin({ left: 16, right: 16, top: 12 })
+        }, (item: MessageItem, index: number) => `${item.id ?? index}`)
+      }
+      .layoutWeight(1)
+      .padding({ bottom: 40 })
+      .scrollBar(BarState.Off)
+    }
+  }
+
+  build() {
+    NavDestination() {
+      Column() {
+        this.PageHeader();
+        this.PageBody();
+      }
+      .width('100%')
+      .height('100%')
+      .backgroundColor('#F4F5F9')
+    }
+    .hideTitleBar(true)
     .width('100%')
     .height('100%')
-    .backgroundColor('#F4F5F9')
   }
 }

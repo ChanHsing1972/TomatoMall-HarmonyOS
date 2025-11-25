@@ -1,10 +1,13 @@
 import { CouponItem } from '../../model/Coupon';
 import { CouponService } from '../../service/CouponService';
-import { SessionManager } from '../../common/storage/SessionManager';
+import { SessionManager, TOKEN_KEY } from '../../common/storage/SessionManager';
 import { showToast } from '../../common/utils/Toast';
+import { formatDate, formatPrice } from '../../common/utils/Formatter';
 
 @Component
 export struct CouponCenterPage {
+  @Consume('rootNav') rootNav: NavPathStack;
+  @StorageLink(TOKEN_KEY) @Watch('handleTokenChange') tokenSnapshot: string = '';
   @State activeList: CouponItem[] = [];
   @State userList: CouponItem[] = [];
   @State loading: boolean = true;
@@ -13,11 +16,15 @@ export struct CouponCenterPage {
     this.loadData();
   }
 
-  private async loadData() {
+  private handleTokenChange(): void {
+    this.loadData();
+  }
+
+  private async loadData(): Promise<void> {
     this.loading = true;
     try {
       this.activeList = await CouponService.listActive();
-      if (SessionManager.hasLogin()) {
+      if (this.isLoggedIn()) {
         this.userList = await CouponService.listUser();
       } else {
         this.userList = [];
@@ -30,11 +37,11 @@ export struct CouponCenterPage {
     }
   }
 
-  private async claim(couponId?: number) {
+  private async claim(couponId?: string): Promise<void> {
     if (!couponId) {
       return;
     }
-    if (!SessionManager.hasLogin()) {
+    if (!this.isLoggedIn()) {
       showToast('请先登录');
       return;
     }
@@ -45,6 +52,136 @@ export struct CouponCenterPage {
     } catch (err) {
       console.error('claim coupon failed', err);
       showToast('领取失败');
+    }
+  }
+
+  private isLoggedIn(): boolean {
+    return this.tokenSnapshot !== undefined && this.tokenSnapshot.length > 0;
+  }
+
+  @Builder
+  private renderHeader(): void {
+    Row() {
+      Button('返回')
+        .height(34)
+        .width(82)
+        .backgroundColor('#F0F0F2')
+        .fontColor('#111111')
+        .borderRadius(16)
+        .onClick(() => this.rootNav.pop())
+      Text('优惠券中心')
+        .fontSize(22)
+        .fontWeight(FontWeight.Bold)
+        .margin({ left: 12 })
+    }
+    .padding({ left: 24, right: 24, top: 20, bottom: 10 })
+  }
+
+  @Builder
+  private renderActiveCoupons(): void {
+    Text('可领取的优惠券')
+      .fontSize(20)
+      .fontWeight(FontWeight.Bold)
+      .margin({ top: 24, bottom: 12 })
+    if (this.activeList.length === 0) {
+      Text('暂无活动')
+        .fontSize(14)
+        .fontColor('#666666')
+        .margin({ bottom: 16 })
+    } else {
+      ForEach(this.activeList, (item: CouponItem, index: number) => {
+        this.CouponCard(item, () => this.claim(item.id));
+      }, (_: CouponItem, index: number) => `${index}`)
+    }
+  }
+
+  @Builder
+  private renderUserCoupons(): void {
+    Text('我的优惠券')
+      .fontSize(20)
+      .fontWeight(FontWeight.Bold)
+      .margin({ top: 24, bottom: 12 })
+    if (!this.isLoggedIn()) {
+      Text('登录后查看')
+        .fontSize(14)
+        .fontColor('#666666')
+    } else if (this.userList.length === 0) {
+      Text('暂无已领优惠券')
+        .fontSize(14)
+        .fontColor('#666666')
+    } else {
+      ForEach(this.userList, (item: CouponItem, index: number) => {
+        this.CouponCard(item, undefined, item.status ?? '已领取');
+      }, (_: CouponItem, index: number) => `mine-${index}`)
+    }
+  }
+
+  @Builder
+  private renderBody(): void {
+    if (this.loading) {
+      Column() {
+        LoadingProgress()
+          .width(48)
+          .height(48)
+          .margin({ top: 120 })
+      }
+      .justifyContent(FlexAlign.Center)
+      .alignItems(HorizontalAlign.Center)
+      .layoutWeight(1)
+    } else {
+      List() {
+        ListItem() {
+          Text('可领取的优惠券')
+            .fontSize(20)
+            .fontWeight(FontWeight.Bold)
+            .margin({ top: 24, bottom: 12 })
+        }
+
+        if (this.activeList.length === 0) {
+          ListItem() {
+            Text('暂无活动')
+              .fontSize(14)
+              .fontColor('#666666')
+              .margin({ bottom: 16 })
+          }
+        } else {
+          ForEach(this.activeList, (item: CouponItem, index: number) => {
+            ListItem() {
+              this.CouponCard(item, () => this.claim(item.id));
+            }
+          }, (_: CouponItem, index: number) => `${index}`)
+        }
+
+        ListItem() {
+          Text('我的优惠券')
+            .fontSize(20)
+            .fontWeight(FontWeight.Bold)
+            .margin({ top: 24, bottom: 12 })
+        }
+
+        if (!this.isLoggedIn()) {
+          ListItem() {
+            Text('登录后查看')
+              .fontSize(14)
+              .fontColor('#666666')
+          }
+        } else if (this.userList.length === 0) {
+          ListItem() {
+            Text('暂无已领优惠券')
+              .fontSize(14)
+              .fontColor('#666666')
+          }
+        } else {
+          ForEach(this.userList, (item: CouponItem, index: number) => {
+            ListItem() {
+              this.CouponCard(item, undefined, item.status ?? '已领取');
+            }
+          }, (_: CouponItem, index: number) => `mine-${index}`)
+        }
+      }
+      .layoutWeight(1)
+      .padding({ left: 16, right: 16, bottom: 40 })
+      .scrollBar(BarState.Off)
     }
   }
 
@@ -59,11 +196,15 @@ export struct CouponCenterPage {
           .fontSize(12)
           .fontColor('#666666')
           .margin({ top: 6 })
-        Text(`门槛 ${item.threshold ?? '0'} 元`)
+        Text(`面值 ${formatPrice(item.value, '¥ ')}`)
           .fontSize(12)
           .fontColor('#999999')
           .margin({ top: 4 })
-        Text(`截止 ${item.expireTime ?? '--'}`)
+        Text(`门槛 满 ${formatPrice(item.minimumSpend ?? 0, '¥ ')}`)
+          .fontSize(12)
+          .fontColor('#999999')
+          .margin({ top: 2 })
+        Text(`截止 ${formatDate(item.endDate) || '--'}`)
           .fontSize(12)
           .fontColor('#999999')
           .margin({ top: 2 })
@@ -75,7 +216,11 @@ export struct CouponCenterPage {
         .backgroundColor('#111111')
         .fontColor(Color.White)
         .borderRadius(12)
-        .onClick(() => action && action())
+        .onClick(() => {
+          if (action) {
+            action();
+          }
+        })
     }
     .padding({ left: 20, right: 20, top: 20, bottom: 20 })
     .backgroundColor(Color.White)
@@ -84,57 +229,17 @@ export struct CouponCenterPage {
   }
 
   build() {
-    Column() {
-      if (this.loading) {
-        LoadingProgress()
-          .width(48)
-          .height(48)
-          .margin({ top: 120 })
-      } else {
-        Scroll() {
-          Column() {
-            Text('可领取的优惠券')
-              .fontSize(20)
-              .fontWeight(FontWeight.Bold)
-              .margin({ top: 24, bottom: 12 })
-            if (this.activeList.length === 0) {
-              Text('暂无活动')
-                .fontSize(14)
-                .fontColor('#666666')
-                .margin({ bottom: 16 })
-            } else {
-              ForEach(this.activeList, (item: CouponItem, index: number) => {
-                this.CouponCard(item, () => {
-                  this.claim(item.id);
-                });
-              }, (item: CouponItem, index: number) => `${item.id ?? index}`)
-            }
-
-            Text('我的优惠券')
-              .fontSize(20)
-              .fontWeight(FontWeight.Bold)
-              .margin({ top: 24, bottom: 12 })
-            if (!SessionManager.hasLogin()) {
-              Text('登录后查看')
-                .fontSize(14)
-                .fontColor('#666666')
-            } else if (this.userList.length === 0) {
-              Text('暂无已领优惠券')
-                .fontSize(14)
-                .fontColor('#666666')
-            } else {
-              ForEach(this.userList, (item: CouponItem, index: number) => {
-                this.CouponCard(item, undefined, item.status ?? '已领取');
-              }, (item: CouponItem, index: number) => `mine-${item.id ?? index}`)
-            }
-          }
-          .padding({ left: 16, right: 16, bottom: 40 })
-        }
-        .layoutWeight(1)
+    NavDestination() {
+      Column() {
+        this.renderHeader();
+        this.renderBody();
       }
+      .width('100%')
+      .height('100%')
+      .backgroundColor('#F5F6FA')
     }
+    .hideTitleBar(true)
     .width('100%')
     .height('100%')
-    .backgroundColor('#F5F6FA')
   }
 }

@@ -2,6 +2,7 @@ import { SessionManager, USER_KEY, TOKEN_KEY } from '../../common/storage/Sessio
 import { User } from '../../model/User';
 import { MessageService } from '../../service/MessageService';
 import { showToast } from '../../common/utils/Toast';
+import { normalizeAssetUrl } from '../../common/utils/Url';
 
 @Component
 export struct ProfileTab {
@@ -72,6 +73,10 @@ export struct ProfileTab {
     this.rootNav.pushPathByName('Login', undefined);
   }
 
+  private gotoEditProfile() {
+    this.rootNav.pushPathByName('ProfileEdit', undefined);
+  }
+
   @Builder
   private ActionButton(title: string, desc: string, action: () => void, badge?: number) {
     Row() {
@@ -79,12 +84,14 @@ export struct ProfileTab {
         Text(title)
           .fontSize(16)
           .fontWeight(FontWeight.Medium)
+          .fontColor(Color.White)
         Text(desc)
           .fontSize(12)
-          .fontColor('#777777')
+          .fontColor('#8E8E93')
           .margin({ top: 4 })
       }
       .flexGrow(1)
+      .alignItems(HorizontalAlign.Start)
       if (badge && badge > 0) {
         Text(`${badge}`)
           .fontSize(12)
@@ -92,16 +99,16 @@ export struct ProfileTab {
           .backgroundColor('#FF3B30')
           .padding({ left: 8, right: 8, top: 2, bottom: 2 })
           .borderRadius(12)
+          .margin({ right: 8 })
       }
-      Image($r('app.media.layered_image'))
-        .width(20)
-        .height(20)
-        .objectFit(ImageFit.Contain)
+      Text('>')
+        .fontColor('#8E8E93')
+        .fontSize(16)
     }
     .padding({ left: 20, right: 20, top: 18, bottom: 18 })
-    .backgroundColor(Color.White)
-    .borderRadius(22)
-    .margin({ bottom: 14 })
+    .backgroundColor('#1C1C1E')
+    .borderRadius(12)
+    .width('100%')
     .onClick(() => action())
   }
 
@@ -112,10 +119,11 @@ export struct ProfileTab {
           Text('欢迎来到番茄书城')
             .fontSize(28)
             .fontWeight(FontWeight.Bold)
+            .fontColor(Color.White)
             .margin({ top: 80 })
           Text('登录后即可同步收藏、订单、消息。')
             .fontSize(14)
-            .fontColor('#6D6D6D')
+            .fontColor('#8E8E93')
             .margin({ top: 12 })
             .textAlign(TextAlign.Center)
             .width('80%')
@@ -123,67 +131,90 @@ export struct ProfileTab {
             .height(48)
             .width('70%')
             .margin({ top: 28 })
-            .backgroundColor('#111111')
+            .backgroundColor('#0A84FF')
             .fontColor(Color.White)
-            .borderRadius(18)
+            .borderRadius(12)
             .onClick(() => this.gotoLogin())
         }
         .width('100%')
         .height('100%')
         .alignItems(HorizontalAlign.Center)
       } else {
-        Scroll() {
-          Column() {
+        List({ space: 12 }) {
+          ListItem() {
             Column() {
               Row() {
-                Image(this.currentUser?.avatar ?? '')
+                Image(normalizeAssetUrl(this.currentUser?.avatar) ?? '')
                   .width(74)
                   .height(74)
                   .borderRadius(37)
-                  .backgroundColor('#E8E8E8')
+                  .backgroundColor('#2C2C2E')
                   .objectFit(ImageFit.Cover)
                 Column() {
                   Text(this.currentUser?.name ?? this.currentUser?.username ?? '')
                     .fontSize(22)
                     .fontWeight(FontWeight.Bold)
+                    .fontColor(Color.White)
                   Text(this.currentUser?.email ?? '')
                     .fontSize(13)
-                    .fontColor('#6D6D6D')
+                    .fontColor('#8E8E93')
                     .margin({ top: 6 })
                   Text(this.currentUser?.location ?? '未设置地址')
                     .fontSize(12)
-                    .fontColor('#9C9C9C')
+                    .fontColor('#636366')
                     .margin({ top: 2 })
                 }
                 .margin({ left: 18 })
+                .alignItems(HorizontalAlign.Start)
               }
               .padding({ top: 28, bottom: 28, left: 24, right: 24 })
+              .width('100%')
+
+              Button('编辑资料')
+                .height(40)
+                .width(120)
+                .backgroundColor('#2C2C2E')
+                .fontColor(Color.White)
+                .borderRadius(12)
+                .margin({ top: 8, bottom: 20 })
+                .onClick(() => this.gotoEditProfile())
             }
-            .backgroundColor(Color.White)
-            .borderRadius(28)
-            .margin({ top: 28, left: 18, right: 18, bottom: 26 })
+            .backgroundColor('#1C1C1E')
+            .borderRadius(12)
+            .width('100%')
+          }
 
+          ListItem() {
             this.ActionButton('订单中心', '查看所有订单记录', () => this.rootNav.pushPathByName('Orders', undefined));
+          }
+          ListItem() {
             this.ActionButton('优惠券', '领取并管理优惠券', () => this.rootNav.pushPathByName('Coupons', undefined));
+          }
+          ListItem() {
             this.ActionButton('消息中心', '和客服/用户私信联系', () => this.rootNav.pushPathByName('Messages', undefined), this.unread);
+          }
+          ListItem() {
             this.ActionButton('AI 阅读助手', '快速咨询选书与阅读问题', () => this.rootNav.pushPathByName('AiAssistant', undefined));
+          }
 
+          ListItem() {
             Button('退出登录')
               .height(50)
               .width('100%')
-              .backgroundColor('#FF3B30')
-              .fontColor(Color.White)
-              .borderRadius(20)
+              .backgroundColor('#1C1C1E')
+              .fontColor('#FF3B30')
+              .borderRadius(12)
               .margin({ top: 20, bottom: 44 })
               .onClick(() => this.logout())
           }
-          .padding({ left: 16, right: 16 })
         }
         .layoutWeight(1)
+        .padding({ left: 16, right: 16, top: 16 })
+        .scrollBar(BarState.Off)
       }
     }
     .width('100%')
     .height('100%')
-    .backgroundColor('#F5F6FA')
+    .backgroundColor('#000000')
   }
 }

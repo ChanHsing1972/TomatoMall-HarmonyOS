@@ -2,21 +2,27 @@ import { Product } from '../../model/Product';
 import { ProductService } from '../../service/ProductService';
 import { CartService } from '../../service/CartService';
 import { SessionManager } from '../../common/storage/SessionManager';
-import { SEARCH_KEY } from '../../common/storage/StorageKeys';
+import { ACTIVE_TAB_KEY, SEARCH_KEY } from '../../common/storage/StorageKeys';
 import { showToast } from '../../common/utils/Toast';
 import { formatPrice } from '../../common/utils/Formatter';
 import { NavigationStore } from '../../common/navigation/NavigationStore';
+import { CartFeedbackOverlay } from '../../common/components/CartFeedbackOverlay';
+import { normalizeAssetUrl } from '../../common/utils/Url';
 
 @Component
 export struct LibraryTab {
   @Consume('rootNav') rootNav: NavPathStack;
   @StorageLink(SEARCH_KEY) sharedKeyword: string = '';
+  @StorageLink(ACTIVE_TAB_KEY) activeTabIndex: number = 0;
 
   @State products: Product[] = [];
   @State loading: boolean = false;
   @State keyword: string = '';
+  @State cartFeedbackVisible: boolean = false;
+  @State cartFeedbackDetail: string = '稍后可在购物袋查看';
 
   private listScroller: Scroller = new Scroller();
+  private feedbackTimer?: number;
 
   aboutToAppear(): void {
     this.keyword = this.sharedKeyword;
@@ -59,7 +65,8 @@ export struct LibraryTab {
         quantity: 1
       });
       SessionManager.setCartBadge(SessionManager.getCartBadge() + 1);
-      showToast('已加入购物袋');
+      SessionManager.emitCartSync();
+      this.triggerCartFeedback(item.title);
     } catch (error) {
       console.error('add cart failed', error);
       showToast('加入购物袋失败');
@@ -74,118 +81,151 @@ export struct LibraryTab {
     this.rootNav.pushPathByName('BookDetail', undefined);
   }
 
-  build() {
+  private triggerCartFeedback(title?: string): void {
+    if (this.feedbackTimer) {
+      clearTimeout(this.feedbackTimer);
+    }
+    if (title && title.length > 0) {
+      this.cartFeedbackDetail = `《${title}》已加入购物袋`;
+    } else {
+      this.cartFeedbackDetail = '已加入购物袋';
+    }
+    this.cartFeedbackVisible = true;
+    this.feedbackTimer = setTimeout(() => {
+      this.cartFeedbackVisible = false;
+      this.feedbackTimer = undefined;
+    }, 2000);
+  }
+
+  private viewCart(): void {
+    this.cartFeedbackVisible = false;
+    this.activeTabIndex = 2;
+  }
+
+  @Builder
+  private renderContent(): void {
     Column() {
       Column() {
         Text('书库')
-          .fontSize(28)
+          .fontSize(34)
           .fontWeight(FontWeight.Bold)
-          .margin({ bottom: 4 })
-        Text('探索全站藏书，支持关键字、作者与主题搜索。')
-          .fontSize(14)
-          .fontColor('#6D6D6D')
-          .maxLines(2)
-        TextInput({ placeholder: '搜索书库 / 作者 / 主题' })
-          .height(46)
-          .backgroundColor(Color.White)
-          .borderRadius(16)
-          .padding({ left: 18, right: 18 })
-          .margin({ top: 18 })
-          .onChange((value: string) => {
-            this.keyword = value;
-          })
-          .onSubmit(() => {
-            this.sharedKeyword = this.keyword;
-            this.loadProducts(this.keyword);
-          })
-        Button('开始搜索')
-          .height(44)
-          .margin({ top: 12 })
-          .borderRadius(16)
-          .backgroundColor('#111111')
           .fontColor(Color.White)
-          .onClick(() => {
-            this.sharedKeyword = this.keyword;
-            this.loadProducts(this.keyword);
-          })
+          .margin({ bottom: 4 })
+          .width('100%')
+        
+        Row() {
+          TextInput({ placeholder: '搜索书库 / 作者 / 主题', text: this.keyword })
+            .height(40)
+            .backgroundColor('#1C1C1E')
+            .borderRadius(10)
+            .padding({ left: 12, right: 12 })
+            .fontColor(Color.White)
+            .placeholderColor('#8E8E93')
+            .layoutWeight(1)
+            .onChange((value: string) => {
+              this.keyword = value;
+            })
+            .onSubmit(() => {
+              this.sharedKeyword = this.keyword;
+              this.loadProducts(this.keyword);
+            })
+        }
+        .margin({ top: 12 })
       }
-      .padding({ left: 26, right: 26, top: 28, bottom: 10 })
+      .padding({ left: 20, right: 20, top: 20, bottom: 10 })
+      .backgroundColor('#000000')
 
       if (this.loading) {
         LoadingProgress()
-          .width(48)
-          .height(48)
+          .width(40)
+          .height(40)
+          .color(Color.White)
           .margin({ top: 60 })
       } else {
-        Scroll(this.listScroller) {
-          Column() {
-            if (this.products.length === 0) {
+        List({ scroller: this.listScroller, space: 12 }) {
+          if (this.products.length === 0) {
+            ListItem() {
               Text('没有找到匹配的书籍')
-                .fontColor('#999999')
+                .fontColor('#8E8E93')
                 .fontSize(14)
                 .margin({ top: 60 })
                 .width('100%')
                 .textAlign(TextAlign.Center)
-            } else {
-              ForEach(this.products, (item: Product, index: number) => {
-                Column() {
-                  Row() {
-                    Image(item.cover ?? '')
-                      .width(92)
-                      .height(128)
-                      .borderRadius(16)
-                      .objectFit(ImageFit.Cover)
-                      .margin({ right: 16 })
-                    Column() {
-                      Text(item.title ?? '')
-                        .fontSize(18)
-                        .fontWeight(FontWeight.Medium)
-                        .maxLines(2)
-                        .textOverflow({ overflow: TextOverflow.Ellipsis })
-                      Text(item.description ?? '')
-                        .fontSize(12)
-                        .fontColor('#6F6F6F')
-                        .maxLines(3)
-                        .margin({ top: 6 })
-                      Text(formatPrice(item.price ?? '0'))
-                        .fontSize(16)
-                        .fontColor('#111111')
-                        .fontWeight(FontWeight.Medium)
-                        .margin({ top: 8 })
-                      Row() {
-                        Button('查看详情')
-                          .height(34)
-                          .backgroundColor('#F5F5F7')
-                          .borderRadius(12)
-                          .fontColor('#111111')
-                          .onClick(() => this.openDetail(item.id))
-                        Button('加入购物袋')
-                          .height(34)
-                          .backgroundColor('#111111')
-                          .fontColor(Color.White)
-                          .borderRadius(12)
-                          .margin({ left: 12 })
-                          .onClick(() => this.addToCart(item))
-                      }
-                      .margin({ top: 6 })
-                    }
-                    .flexGrow(1)
-                  }
-                }
-                .padding({ left: 20, right: 20, top: 20, bottom: 20 })
-                .backgroundColor(Color.White)
-                .borderRadius(22)
-                .margin({ left: 18, right: 18, bottom: 16 })
-              }, (_: Product, index: number) => `${index}`)
             }
+          } else {
+            ForEach(this.products, (item: Product, index: number) => {
+              ListItem() {
+                Row() {
+                  Image(normalizeAssetUrl(item.cover) ?? '')
+                    .width(80)
+                    .height(110)
+                    .borderRadius(8)
+                    .objectFit(ImageFit.Cover)
+                    .margin({ right: 16 })
+                  Column() {
+                    Text(item.title ?? '')
+                      .fontSize(16)
+                      .fontWeight(FontWeight.Medium)
+                      .fontColor(Color.White)
+                      .maxLines(2)
+                      .textOverflow({ overflow: TextOverflow.Ellipsis })
+                    Text(item.description ?? '')
+                      .fontSize(13)
+                      .fontColor('#8E8E93')
+                      .maxLines(2)
+                      .margin({ top: 4 })
+                      .lineHeight(18)
+                    Blank()
+                    Row() {
+                      Text(formatPrice(item.price ?? '0'))
+                        .fontSize(15)
+                        .fontColor('#0A84FF')
+                        .fontWeight(FontWeight.Medium)
+                      Blank().layoutWeight(1)
+                      Button('加入')
+                        .height(28)
+                        .fontSize(12)
+                        .backgroundColor('#2C2C2E')
+                        .fontColor('#0A84FF')
+                        .borderRadius(14)
+                        .onClick(() => this.addToCart(item))
+                    }
+                    .width('100%')
+                  }
+                  .flexGrow(1)
+                  .height(110)
+                  .justifyContent(FlexAlign.SpaceBetween)
+                  .alignItems(HorizontalAlign.Start)
+                }
+                .padding(12)
+                .backgroundColor('#1C1C1E')
+                .borderRadius(12)
+                .width('100%')
+                .onClick(() => this.openDetail(item.id))
+              }
+            }, (_: Product, index: number) => `${index}`)
           }
         }
-        .scrollBar(BarState.Off)
         .layoutWeight(1)
+        .padding({ left: 20, right: 20, bottom: 16 })
+        .scrollBar(BarState.Off)
       }
     }
     .width('100%')
     .height('100%')
-    .backgroundColor('#F5F6FA')
+    .backgroundColor('#000000')
+  }
+
+  build() {
+    Stack() {
+      this.renderContent();
+      CartFeedbackOverlay({
+        visible: this.cartFeedbackVisible,
+        detail: this.cartFeedbackDetail,
+        onPrimary: () => this.viewCart()
+      })
+    }
+    .width('100%')
+    .height('100%')
   }
 }

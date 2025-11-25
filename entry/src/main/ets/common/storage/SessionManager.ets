@@ -4,6 +4,7 @@ import { SEARCH_KEY } from './StorageKeys';
 export const TOKEN_KEY = 'tomato_token';
 export const USER_KEY = 'tomato_user';
 export const CART_BADGE_KEY = 'tomato_cart_badge';
+export const CART_SYNC_KEY = 'tomato_cart_sync_signal';
 
 export class SessionManager {
   static initDefaults() {
@@ -11,6 +12,7 @@ export class SessionManager {
     SessionManager.ensureValue(USER_KEY, '');
     SessionManager.ensureValue(CART_BADGE_KEY, 0);
     SessionManager.ensureValue(SEARCH_KEY, '');
+    SessionManager.ensureValue(CART_SYNC_KEY, '');
   }
 
   static setToken(token?: string) {
@@ -65,5 +67,10 @@ export class SessionManager {
     if (!AppStorage.has(key)) {
       AppStorage.setOrCreate(key, defaultValue);
     }
+  }
+
+  static emitCartSync(): void {
+    const token = `${Date.now()}_${Math.random()}`;
+    AppStorage.setOrCreate(CART_SYNC_KEY, token);
   }
 }

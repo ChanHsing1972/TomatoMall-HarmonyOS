@@ -1,4 +1,4 @@
-import { SessionManager } from '../../common/storage/SessionManager';
+import { SessionManager, USER_KEY, TOKEN_KEY } from '../../common/storage/SessionManager';
 import { User } from '../../model/User';
 import { MessageService } from '../../service/MessageService';
 import { showToast } from '../../common/utils/Toast';
@@ -7,19 +7,54 @@ import { showToast } from '../../common/utils/Toast';
 export struct ProfileTab {
   @Consume('rootNav') rootNav: NavPathStack;
 
+  @StorageLink(USER_KEY) @Watch('handleStoredUserChange') storedUserSnapshot: string = '';
+  @StorageLink(TOKEN_KEY) @Watch('handleTokenChange') storedTokenSnapshot: string = '';
+
   @State currentUser: User | undefined = SessionManager.getUser();
   @State unread: number = 0;
 
   aboutToAppear(): void {
-    this.currentUser = SessionManager.getUser();
-    if (SessionManager.hasLogin()) {
-      this.loadUnread();
-    } else {
+    this.syncUserState();
+  }
+
+  private syncUserState(): void {
+    this.currentUser = this.parseUserSnapshot();
+    if (!this.isLoggedIn()) {
       this.unread = 0;
+      return;
+    }
+    this.loadUnread();
+  }
+
+  private isLoggedIn(): boolean {
+    return this.storedTokenSnapshot !== undefined && this.storedTokenSnapshot.length > 0;
+  }
+
+  private parseUserSnapshot(): User | undefined {
+    if (!this.storedUserSnapshot || this.storedUserSnapshot.length === 0) {
+      return undefined;
+    }
+    try {
+      return JSON.parse(this.storedUserSnapshot) as User;
+    } catch (error) {
+      console.error('parse user snapshot failed', error);
+      return undefined;
     }
   }
 
+  private handleStoredUserChange(): void {
+    this.syncUserState();
+  }
+
+  private handleTokenChange(): void {
+    this.syncUserState();
+  }
+
   private async loadUnread() {
+    if (!this.isLoggedIn()) {
+      this.unread = 0;
+      return;
+    }
     try {
       this.unread = await MessageService.unreadCount();
     } catch (err) {
@@ -72,7 +107,7 @@ export struct ProfileTab {
 
   build() {
     Column() {
-      if (!SessionManager.hasLogin()) {
+      if (!this.isLoggedIn()) {
         Column() {
           Text('欢迎来到番茄书城')
             .fontSize(28)

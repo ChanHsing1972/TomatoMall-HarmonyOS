@@ -8,6 +8,8 @@ export struct LoginPage {
   @State username: string = '';
   @State password: string = '';
   @State loading: boolean = false;
+  @State statusMessage: string = '';
+  @State statusPositive: boolean = true;
 
   private async submit() {
     const account = this.username.trim();
@@ -18,14 +20,19 @@ export struct LoginPage {
     }
     this.username = account;
     this.password = secret;
+    this.statusMessage = '';
     this.loading = true;
     try {
       await AuthService.login(account, secret);
       showToast('登录成功');
+      this.statusPositive = true;
+      this.statusMessage = '登录成功，正在返回我的页面';
       this.rootNav.pop();
     } catch (err) {
       console.error('login failed', err);
       showToast('登录失败，请检查账号或网络');
+      this.statusPositive = false;
+      this.statusMessage = '登录失败，请确认账号密码或稍后重试';
     } finally {
       this.loading = false;
     }
@@ -88,6 +95,14 @@ export struct LoginPage {
                 .fontColor('#111111')
                 .margin({ top: 12 })
                 .onClick(() => this.rootNav.pushPathByName('Register', undefined))
+
+              if (this.statusMessage.length > 0) {
+                Text(this.statusMessage)
+                  .fontSize(13)
+                  .fontColor(this.statusPositive ? '#0A84FF' : '#FF3B30')
+                  .margin({ top: 16 })
+                  .textAlign(TextAlign.Center)
+              }
             }
             .padding({ top: 24, bottom: 48 })
           }

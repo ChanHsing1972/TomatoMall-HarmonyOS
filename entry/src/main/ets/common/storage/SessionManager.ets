@@ -1,8 +1,8 @@
 import { User } from '../../model/User';
 import { SEARCH_KEY } from './StorageKeys';
 
-const TOKEN_KEY = 'tomato_token';
-const USER_KEY = 'tomato_user';
+export const TOKEN_KEY = 'tomato_token';
+export const USER_KEY = 'tomato_user';
 export const CART_BADGE_KEY = 'tomato_cart_badge';
 
 export class SessionManager {

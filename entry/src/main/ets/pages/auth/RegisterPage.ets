@@ -13,14 +13,21 @@ export struct RegisterPage {
   @State email: string = '';
   @State location: string = '';
   @State loading: boolean = false;
+  @State feedbackMessage: string = '';
+  @State feedbackPositive: boolean = true;
 
   private async submit() {
+    this.feedbackMessage = '';
     if (!this.username || !this.password || !this.telephone) {
       showToast('请填写完整信息');
+      this.feedbackPositive = false;
+      this.feedbackMessage = '请补全必填信息后再提交';
       return;
     }
     if (this.password !== this.confirmPassword) {
       showToast('两次密码不一致');
+      this.feedbackPositive = false;
+      this.feedbackMessage = '两次输入的密码不一致';
       return;
     }
     this.loading = true;
@@ -35,10 +42,14 @@ export struct RegisterPage {
         role: 'user'
       });
       showToast('注册成功，请登录');
+      this.feedbackPositive = true;
+      this.feedbackMessage = '注册成功，正在返回登录';
       this.rootNav.pop();
     } catch (err) {
       console.error('register failed', err);
       showToast('注册失败，请稍后重试');
+      this.feedbackPositive = false;
+      this.feedbackMessage = '注册失败，请稍后重试';
     } finally {
       this.loading = false;
     }
@@ -97,6 +108,14 @@ export struct RegisterPage {
                 .borderRadius(16)
                 .onClick(() => this.submit())
                 .enabled(!this.loading)
+
+              if (this.feedbackMessage.length > 0) {
+                Text(this.feedbackMessage)
+                  .fontSize(13)
+                  .fontColor(this.feedbackPositive ? '#0A84FF' : '#FF3B30')
+                  .margin({ top: 12 })
+                  .textAlign(TextAlign.Center)
+              }
             }
           }
           .padding({ left: 28, right: 28, bottom: 40 })

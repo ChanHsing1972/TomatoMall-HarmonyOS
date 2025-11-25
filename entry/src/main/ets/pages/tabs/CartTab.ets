@@ -1,6 +1,6 @@
 import { CartItem } from '../../model/Cart';
 import { CartService } from '../../service/CartService';
-import { SessionManager } from '../../common/storage/SessionManager';
+import { SessionManager, TOKEN_KEY } from '../../common/storage/SessionManager';
 import { OrderPayload } from '../../model/Order';
 import { showToast } from '../../common/utils/Toast';
 import { formatPrice } from '../../common/utils/Formatter';
@@ -11,17 +11,30 @@ import { ACTIVE_TAB_KEY } from '../../common/storage/StorageKeys';
 export struct CartTab {
   @Consume('rootNav') rootNav: NavPathStack;
   @StorageLink(ACTIVE_TAB_KEY) activeTabIndex: number = 0;
+  @StorageLink(TOKEN_KEY) @Watch('handleTokenChange') tokenSnapshot: string = '';
 
   @State cartItems: CartItem[] = [];
   @State loading: boolean = false;
 
   aboutToAppear(): void {
-    if (SessionManager.hasLogin()) {
+    this.refreshCartForAuthStatus();
+  }
+
+  private handleTokenChange(): void {
+    this.refreshCartForAuthStatus();
+  }
+
+  private refreshCartForAuthStatus(): void {
+    if (this.hasToken()) {
       this.loadCart();
-    } else {
-      this.cartItems = [];
-      SessionManager.setCartBadge(0);
+      return;
     }
+    this.cartItems = [];
+    SessionManager.setCartBadge(0);
+  }
+
+  private hasToken(): boolean {
+    return this.tokenSnapshot !== undefined && this.tokenSnapshot.length > 0;
   }
 
   private async loadCart() {
@@ -78,7 +91,7 @@ export struct CartTab {
   }
 
   private async checkout() {
-    if (!SessionManager.hasLogin()) {
+    if (!this.hasToken()) {
       showToast('请先登录');
       this.rootNav.pushPathByName('Login', undefined);
       return;
@@ -273,7 +286,7 @@ export struct CartTab {
 
   build() {
     Column() {
-      if (!SessionManager.hasLogin()) {
+      if (!this.hasToken()) {
         this.renderLoginHint();
       } else if (this.loading) {
         LoadingProgress()

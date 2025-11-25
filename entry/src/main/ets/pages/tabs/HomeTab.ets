@@ -15,12 +15,15 @@ export struct HomeTab {
 
   @State ads: Advertisement[] = [];
   @State products: Product[] = [];
+  @State featured: Product[] = [];
+  @State trending: Product[] = [];
   @State loading: boolean = false;
 
   private scroller: Scroller = new Scroller();
+  private readonly categories: string[] = ['小说', '人文社科', '技术', '生活方式', '少儿教育', '上新榜'];
 
   aboutToAppear(): void {
-    if (this.ads.length === 0) {
+    if (this.ads.length === 0 && !this.loading) {
       this.loadData();
     }
   }
@@ -30,12 +33,10 @@ export struct HomeTab {
     try {
       this.ads = await AdService.list();
       const list = await ProductService.list();
-      const limit = list.length > 6 ? 6 : list.length;
-      const sliced: Product[] = [];
-      for (let i = 0; i < limit; i++) {
-        sliced.push(list[i]);
-      }
-      this.products = sliced;
+      this.products = list;
+      this.featured = list.slice(0, Math.min(4, list.length));
+      const trendingSlice = list.slice(4, 10);
+      this.trending = trendingSlice.length > 0 ? trendingSlice : list.slice(0, Math.min(5, list.length));
     } catch (error) {
       console.error('load home data failed', error);
       showToast('加载数据失败，请稍后再试');
@@ -62,115 +63,229 @@ export struct HomeTab {
     this.rootNav.pushPathByName('BookDetail', undefined);
   }
 
+  private getTrendingSource(): Product[] {
+    if (this.trending.length > 0) {
+      return this.trending;
+    }
+    return this.products;
+  }
+
   @Builder
   private buildHero(): void {
     Column() {
       Text('番茄书城')
-        .fontSize(28)
+        .fontSize(30)
         .fontWeight(FontWeight.Bold)
-        .fontColor(Color.Black)
-        .margin({ top: 12 })
-      Text('随时随地畅读好书')
+        .fontColor(Color.White)
+        .margin({ top: 8 })
+      Text('发现下一本心头好 · 今日推荐已更新')
         .fontSize(14)
-        .fontColor('#666666')
-        .margin({ top: 4 })
+        .fontColor('rgba(255,255,255,0.7)')
+        .margin({ top: 6 })
       TextInput({ placeholder: '输入书名 / 作者 / 关键词' })
         .height(44)
         .backgroundColor(Color.White)
-        .borderRadius(12)
+        .borderRadius(14)
         .padding({ left: 16, right: 16 })
+        .margin({ top: 18 })
         .onChange((value: string) => {
           this.sharedKeyword = value;
         })
         .onSubmit(() => this.search())
-      Button('搜索书库')
-        .height(44)
-        .borderRadius(12)
-        .margin({ top: 12 })
-        .backgroundColor('#111111')
-        .fontColor(Color.White)
-        .onClick(() => this.search())
-      Button('浏览全部书籍')
-        .height(40)
-        .margin({ top: 6 })
-        .backgroundColor(Color.Transparent)
-        .fontColor('#333333')
-        .onClick(() => this.toLibrary())
+      Row() {
+        Button('搜索书库')
+          .height(44)
+          .borderRadius(14)
+          .backgroundColor('#FF5C00')
+          .fontColor(Color.White)
+          .layoutWeight(1)
+          .onClick(() => this.search())
+        Button('热榜速览')
+          .height(44)
+          .borderRadius(14)
+          .margin({ left: 12 })
+          .backgroundColor('rgba(255,255,255,0.15)')
+          .fontColor(Color.White)
+          .layoutWeight(1)
+          .onClick(() => this.toLibrary())
+      }
+      .margin({ top: 16 })
     }
-    .padding({ left: 24, right: 24, bottom: 24 })
-    .backgroundColor('#F2F4F6')
-    .borderRadius({ bottomLeft: 24, bottomRight: 24 })
+    .padding({ left: 24, right: 24, top: 32, bottom: 32 })
+    .backgroundColor('#11131A')
+    .borderRadius({ bottomLeft: 28, bottomRight: 28 })
+  }
+
+  @Builder
+  private buildStatHighlights(): void {
+    Row() {
+      this.buildStatCard('上新', `${this.featured.length} 本`, '#FDF1E8', '#FF8A3C');
+      this.buildStatCard('精选', `${this.products.length} 本`, '#EBF6FF', '#2E7DFF');
+      this.buildStatCard('热读', `${this.trending.length} 本`, '#F1EDFF', '#6A4DFF');
+    }
+    .padding({ left: 24, right: 24, top: 20 })
+    .justifyContent(FlexAlign.SpaceBetween)
+  }
+
+  @Builder
+  private buildStatCard(label: string, value: string, bg: string, fg: string): void {
+    Column() {
+      Text(value)
+        .fontSize(20)
+        .fontWeight(FontWeight.Bold)
+        .fontColor(fg)
+      Text(label)
+        .fontSize(12)
+        .fontColor('#666666')
+        .margin({ top: 4 })
+    }
+    .padding({ left: 14, right: 14, top: 12, bottom: 12 })
+    .backgroundColor(bg)
+    .borderRadius(16)
+    .width('30%')
+  }
+
+  @Builder
+  private buildCategoryStrip(): void {
+    List({ space: 12 }) {
+      ForEach(this.categories, (item: string, index: number) => {
+        ListItem() {
+          Text(item)
+            .padding({ left: 16, right: 16, top: 8, bottom: 8 })
+            .backgroundColor('#F3F4F6')
+            .borderRadius(18)
+            .fontColor('#333333')
+            .onClick(() => this.toLibrary())
+        }
+      }, (_: string, index: number) => `${index}`)
+    }
+    .listDirection(Axis.Horizontal)
+    .height(48)
+    .padding({ left: 24, right: 24, top: 12 })
   }
 
   @Builder
   private buildAds(): void {
-    if (this.ads.length === 0) {
-      Column() {
-        Text('暂无推荐内容')
-          .fontSize(14)
-          .fontColor('#999999')
-          .textAlign(TextAlign.Center)
-          .width('100%')
-          .padding({ top: 24 })
+    Column() {
+      if (this.ads.length === 0) {
+        this.buildEmptyState('暂无推荐内容');
+      } else {
+        Swiper() {
+          ForEach(this.ads, (item: Advertisement, index: number) => {
+            Column() {
+              Image(item.imgUrl ?? '')
+                .width('100%')
+                .height(190)
+                .borderRadius(20)
+                .objectFit(ImageFit.Cover)
+              Text(item.title ?? '')
+                .fontSize(16)
+                .fontWeight(FontWeight.Medium)
+                .margin({ top: 10 })
+              Text(item.content ?? '')
+                .fontSize(12)
+                .fontColor('#666666')
+                .maxLines(2)
+                .textOverflow({ overflow: TextOverflow.Ellipsis })
+                .margin({ top: 4 })
+            }
+            .padding({ left: 18, right: 18, top: 16, bottom: 16 })
+            .backgroundColor(Color.White)
+            .borderRadius(24)
+            .onClick(() => this.openBook(item.productId))
+          }, (_: Advertisement, index: number) => `${index}`)
+        }
+        .autoPlay(true)
+        .loop(true)
+        .indicator(true)
+        .margin({ top: 8 })
+        .height(260)
       }
-      .width('100%')
+    }
+    .padding({ left: 24, right: 24, top: 8 })
+  }
+
+  @Builder
+  private buildSectionHeader(title: string, actionText: string, action: () => void): void {
+    Row() {
+      Text(title)
+        .fontSize(20)
+        .fontWeight(FontWeight.Medium)
+      Blank()
+        .layoutWeight(1)
+      Button(actionText)
+        .fontSize(12)
+        .backgroundColor(Color.Transparent)
+        .fontColor('#666666')
+        .onClick(action)
+    }
+    .padding({ left: 24, right: 24, top: 12, bottom: 4 })
+    .alignItems(VerticalAlign.Center)
+  }
+
+  @Builder
+  private buildProductGrid(items: Product[]): void {
+    if (items.length === 0) {
+      this.buildEmptyState('暂无精选书籍');
     } else {
-      Swiper() {
-        ForEach(this.ads, (item: Advertisement, index: number) => {
+      Flex({ wrap: FlexWrap.Wrap, justifyContent: FlexAlign.SpaceBetween }) {
+        ForEach(items, (item: Product, index: number) => {
           Column() {
-            Image(item.imgUrl ?? '')
+            Image(item.cover ?? '')
               .width('100%')
-              .height(180)
-              .borderRadius(16)
+              .height(140)
+              .borderRadius(18)
               .objectFit(ImageFit.Cover)
             Text(item.title ?? '')
               .fontSize(16)
               .fontWeight(FontWeight.Medium)
-              .margin({ top: 8 })
-            Text(item.content ?? '')
-              .fontSize(12)
-              .fontColor('#666666')
-              .maxLines(2)
+              .maxLines(1)
               .textOverflow({ overflow: TextOverflow.Ellipsis })
+              .margin({ top: 8 })
+            Text(formatPrice(item.price ?? '0'))
+              .fontSize(14)
+              .fontColor('#FF5C00')
+              .margin({ top: 2 })
+            Button('查看详情')
+              .height(34)
+              .margin({ top: 8 })
+              .backgroundColor('#111111')
+              .fontColor(Color.White)
+              .onClick(() => this.openBook(item.id))
           }
-          .padding({ left: 16, right: 16, top: 12, bottom: 12 })
+          .padding({ left: 14, right: 14, top: 14, bottom: 14 })
           .backgroundColor(Color.White)
-          .borderRadius(18)
-          .onClick(() => this.openBook(item.productId))
-        }, (_: Advertisement, index: number) => `${index}`)
+          .borderRadius(20)
+          .width('48%')
+          .margin({ bottom: 16 })
+        }, (_: Product, index: number) => `${index}`)
       }
-      .autoPlay(true)
-      .loop(true)
-      .height(260)
-      .margin({ top: 16 })
+      .padding({ left: 24, right: 24, top: 8 })
     }
   }
 
   @Builder
-  private buildProducts(): void {
-    if (this.products.length === 0) {
-      Column() {
-        Text('暂无精选书籍')
-          .fontColor('#999999')
-          .fontSize(14)
-          .textAlign(TextAlign.Center)
-          .width('100%')
-          .padding({ top: 20 })
-      }
-      .width('100%')
+  private buildTrendingList(): void {
+    if (this.getTrendingSource().length === 0) {
+      this.buildEmptyState('暂无热读数据');
     } else {
       Column() {
-        ForEach(this.products, (item: Product, index: number) => {
+        ForEach(this.getTrendingSource(), (item: Product, index: number) => {
           Row() {
+            Text(`${index + 1}`)
+              .fontSize(16)
+              .fontWeight(FontWeight.Bold)
+              .fontColor('#FF5C00')
+              .margin({ right: 12 })
             Image(item.cover ?? '')
-              .width(90)
-              .height(120)
+              .width(72)
+              .height(96)
               .borderRadius(12)
               .objectFit(ImageFit.Cover)
               .margin({ right: 16 })
             Column() {
               Text(item.title ?? '')
-                .fontSize(18)
+                .fontSize(16)
                 .fontWeight(FontWeight.Medium)
                 .maxLines(1)
                 .textOverflow({ overflow: TextOverflow.Ellipsis })
@@ -179,26 +294,40 @@ export struct HomeTab {
                 .fontColor('#666666')
                 .maxLines(2)
                 .margin({ top: 4 })
-              Text(formatPrice(item.price ?? '0'))
-                .fontSize(16)
-                .fontColor('#FF5C00')
-                .margin({ top: 6 })
-              Button('查看详情')
-                .height(32)
-                .margin({ top: 8 })
-                .backgroundColor('#111111')
-                .fontColor(Color.White)
-                .onClick(() => this.openBook(item.id))
+              Row() {
+                Text(formatPrice(item.price ?? '0'))
+                  .fontSize(14)
+                  .fontColor('#111111')
+                Button('详情')
+                  .height(32)
+                  .margin({ left: 12 })
+                  .backgroundColor('#F2F2F2')
+                  .fontColor('#111111')
+                  .onClick(() => this.openBook(item.id))
+              }
+              .margin({ top: 8 })
             }
             .flexGrow(1)
           }
-          .padding({ left: 16, right: 16, top: 16, bottom: 16 })
+          .padding({ left: 18, right: 18, top: 16, bottom: 16 })
           .backgroundColor(Color.White)
           .borderRadius(20)
           .margin({ bottom: 12 })
         }, (_: Product, index: number) => `${index}`)
       }
-      .padding({ left: 16, right: 16 })
+      .padding({ left: 24, right: 24 })
+    }
+  }
+
+  @Builder
+  private buildEmptyState(text: string): void {
+    Column() {
+      Text(text)
+        .fontColor('#999999')
+        .fontSize(14)
+        .textAlign(TextAlign.Center)
+        .width('100%')
+        .padding({ top: 20, bottom: 20 })
     }
   }
 
@@ -207,19 +336,14 @@ export struct HomeTab {
       Scroll(this.scroller) {
         Column() {
           this.buildHero();
+          this.buildStatHighlights();
+          this.buildCategoryStrip();
+          this.buildSectionHeader('主编推荐', '前往书库', () => this.toLibrary());
+          this.buildProductGrid(this.featured);
+          this.buildSectionHeader('正在热读', '查看全部', () => this.toLibrary());
+          this.buildTrendingList();
+          this.buildSectionHeader('活动推荐', '更多活动', () => this.toLibrary());
           this.buildAds();
-          Row() {
-            Text('精品好书')
-              .fontSize(20)
-              .fontWeight(FontWeight.Medium)
-            Button('更多')
-              .fontSize(12)
-              .backgroundColor(Color.Transparent)
-              .fontColor('#666666')
-              .onClick(() => this.toLibrary())
-          }
-          .padding({ left: 24, right: 24, top: 12, bottom: 4 })
-          this.buildProducts();
           if (this.loading) {
             LoadingProgress()
               .width(40)
@@ -233,6 +357,6 @@ export struct HomeTab {
     }
     .width('100%')
     .height('100%')
-    .backgroundColor('#F7F8FA')
+    .backgroundColor('#F5F6FA')
   }
 }

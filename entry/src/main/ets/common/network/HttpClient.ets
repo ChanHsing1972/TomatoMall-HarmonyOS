@@ -79,6 +79,11 @@ export class HttpClient {
     return this.request<T>({ url, data, needAuth, params, method: http.RequestMethod.PUT });
   }
 
+  patch<T>(url: string, data?: string, needAuth?: boolean, params?: RequestParamPair[]): Promise<ApiEnvelope<T>> {
+    // PATCH is not exposed in current http.RequestMethod enum, reuse PUT for partial updates.
+    return this.request<T>({ url, data, needAuth, params, method: http.RequestMethod.PUT });
+  }
+
   delete<T>(url: string, needAuth?: boolean, params?: RequestParamPair[]): Promise<ApiEnvelope<T>> {
     return this.request<T>({ url, needAuth, params, method: http.RequestMethod.DELETE });
   }

@@ -63,10 +63,10 @@ export struct ProfileTab {
         .height(20)
         .objectFit(ImageFit.Contain)
     }
-    .padding({ left: 20, right: 20, top: 16, bottom: 16 })
+    .padding({ left: 20, right: 20, top: 18, bottom: 18 })
     .backgroundColor(Color.White)
-    .borderRadius(18)
-    .margin({ bottom: 12 })
+    .borderRadius(22)
+    .margin({ bottom: 14 })
     .onClick(() => action())
   }
 
@@ -74,23 +74,23 @@ export struct ProfileTab {
     Column() {
       if (!SessionManager.hasLogin()) {
         Column() {
-          Text('欢迎来到番茄书城移动端')
-            .fontSize(20)
+          Text('欢迎来到番茄书城')
+            .fontSize(28)
             .fontWeight(FontWeight.Bold)
-            .margin({ top: 60 })
-          Text('登录后可同步购物袋、订单、消息等数据')
-            .fontSize(13)
-            .fontColor('#666666')
-            .margin({ top: 8 })
+            .margin({ top: 80 })
+          Text('登录后即可同步收藏、订单、消息。')
+            .fontSize(14)
+            .fontColor('#6D6D6D')
+            .margin({ top: 12 })
             .textAlign(TextAlign.Center)
             .width('80%')
           Button('登录 / 注册')
-            .height(44)
-            .width('60%')
-            .margin({ top: 24 })
+            .height(48)
+            .width('70%')
+            .margin({ top: 28 })
             .backgroundColor('#111111')
             .fontColor(Color.White)
-            .borderRadius(16)
+            .borderRadius(18)
             .onClick(() => this.gotoLogin())
         }
         .width('100%')
@@ -102,31 +102,31 @@ export struct ProfileTab {
             Column() {
               Row() {
                 Image(this.currentUser?.avatar ?? '')
-                  .width(70)
-                  .height(70)
-                  .borderRadius(35)
+                  .width(74)
+                  .height(74)
+                  .borderRadius(37)
                   .backgroundColor('#E8E8E8')
                   .objectFit(ImageFit.Cover)
                 Column() {
-                  Text(this.currentUser?.name ?? '')
-                    .fontSize(20)
+                  Text(this.currentUser?.name ?? this.currentUser?.username ?? '')
+                    .fontSize(22)
                     .fontWeight(FontWeight.Bold)
-                  Text(this.currentUser?.email ?? this.currentUser?.username ?? '')
-                    .fontSize(12)
-                    .fontColor('#666666')
-                    .margin({ top: 4 })
+                  Text(this.currentUser?.email ?? '')
+                    .fontSize(13)
+                    .fontColor('#6D6D6D')
+                    .margin({ top: 6 })
                   Text(this.currentUser?.location ?? '未设置地址')
                     .fontSize(12)
-                    .fontColor('#999999')
+                    .fontColor('#9C9C9C')
                     .margin({ top: 2 })
                 }
-                .margin({ left: 16 })
+                .margin({ left: 18 })
               }
-              .padding({ top: 24, bottom: 24, left: 24, right: 24 })
+              .padding({ top: 28, bottom: 28, left: 24, right: 24 })
             }
             .backgroundColor(Color.White)
-            .borderRadius(24)
-            .margin({ top: 24, left: 16, right: 16, bottom: 24 })
+            .borderRadius(28)
+            .margin({ top: 28, left: 18, right: 18, bottom: 26 })
 
             this.ActionButton('订单中心', '查看所有订单记录', () => this.rootNav.pushPathByName('Orders', undefined));
             this.ActionButton('优惠券', '领取并管理优惠券', () => this.rootNav.pushPathByName('Coupons', undefined));
@@ -134,12 +134,12 @@ export struct ProfileTab {
             this.ActionButton('AI 阅读助手', '快速咨询选书与阅读问题', () => this.rootNav.pushPathByName('AiAssistant', undefined));
 
             Button('退出登录')
-              .height(48)
+              .height(50)
               .width('100%')
               .backgroundColor('#FF3B30')
               .fontColor(Color.White)
-              .borderRadius(18)
-              .margin({ top: 20, bottom: 40 })
+              .borderRadius(20)
+              .margin({ top: 20, bottom: 44 })
               .onClick(() => this.logout())
           }
           .padding({ left: 16, right: 16 })
@@ -149,6 +149,6 @@ export struct ProfileTab {
     }
     .width('100%')
     .height('100%')
-    .backgroundColor('#F4F5F9')
+    .backgroundColor('#F5F6FA')
   }
 }

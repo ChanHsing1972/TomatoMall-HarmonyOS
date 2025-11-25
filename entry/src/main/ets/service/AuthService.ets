@@ -15,7 +15,20 @@ export class AuthService {
   }
 
   static async register(payload: User): Promise<string> {
-    const response = await httpClient.post<string>(ApiPaths.accounts, JSON.stringify(payload));
+    const normalizedRole = payload.role ? payload.role.toLowerCase() : 'user';
+    const requestBody: User = {
+      id: payload.id,
+      username: payload.username,
+      name: payload.name,
+      avatar: payload.avatar,
+      telephone: payload.telephone,
+      password: payload.password,
+      location: payload.location,
+      role: normalizedRole,
+      email: payload.email,
+      createTime: payload.createTime
+    };
+    const response = await httpClient.post<string>(ApiPaths.accounts, JSON.stringify(requestBody));
     return ensureValue(response.data, '注册失败');
   }
 

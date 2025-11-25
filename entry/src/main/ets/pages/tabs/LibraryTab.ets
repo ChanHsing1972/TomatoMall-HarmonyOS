@@ -77,11 +77,20 @@ export struct LibraryTab {
   build() {
     Column() {
       Column() {
-        TextInput({ placeholder: '搜索书库' })
-          .height(42)
+        Text('书库')
+          .fontSize(28)
+          .fontWeight(FontWeight.Bold)
+          .margin({ bottom: 4 })
+        Text('探索全站藏书，支持关键字、作者与主题搜索。')
+          .fontSize(14)
+          .fontColor('#6D6D6D')
+          .maxLines(2)
+        TextInput({ placeholder: '搜索书库 / 作者 / 主题' })
+          .height(46)
           .backgroundColor(Color.White)
-          .borderRadius(12)
-          .padding({ left: 16, right: 16 })
+          .borderRadius(16)
+          .padding({ left: 18, right: 18 })
+          .margin({ top: 18 })
           .onChange((value: string) => {
             this.keyword = value;
           })
@@ -90,9 +99,9 @@ export struct LibraryTab {
             this.loadProducts(this.keyword);
           })
         Button('开始搜索')
-          .height(40)
-          .margin({ top: 8 })
-          .borderRadius(10)
+          .height(44)
+          .margin({ top: 12 })
+          .borderRadius(16)
           .backgroundColor('#111111')
           .fontColor(Color.White)
           .onClick(() => {
@@ -100,7 +109,7 @@ export struct LibraryTab {
             this.loadProducts(this.keyword);
           })
       }
-      .padding({ left: 24, right: 24, top: 24, bottom: 8 })
+      .padding({ left: 26, right: 26, top: 28, bottom: 10 })
 
       if (this.loading) {
         LoadingProgress()
@@ -122,9 +131,9 @@ export struct LibraryTab {
                 Column() {
                   Row() {
                     Image(item.cover ?? '')
-                      .width(90)
-                      .height(120)
-                      .borderRadius(12)
+                      .width(92)
+                      .height(128)
+                      .borderRadius(16)
                       .objectFit(ImageFit.Cover)
                       .margin({ right: 16 })
                     Column() {
@@ -135,23 +144,26 @@ export struct LibraryTab {
                         .textOverflow({ overflow: TextOverflow.Ellipsis })
                       Text(item.description ?? '')
                         .fontSize(12)
-                        .fontColor('#666666')
+                        .fontColor('#6F6F6F')
                         .maxLines(3)
                         .margin({ top: 6 })
                       Text(formatPrice(item.price ?? '0'))
                         .fontSize(16)
-                        .fontColor('#FF5C00')
+                        .fontColor('#111111')
+                        .fontWeight(FontWeight.Medium)
                         .margin({ top: 8 })
                       Row() {
                         Button('查看详情')
-                          .height(36)
-                          .backgroundColor(Color.Transparent)
+                          .height(34)
+                          .backgroundColor('#F5F5F7')
+                          .borderRadius(12)
                           .fontColor('#111111')
                           .onClick(() => this.openDetail(item.id))
                         Button('加入购物袋')
-                          .height(36)
+                          .height(34)
                           .backgroundColor('#111111')
                           .fontColor(Color.White)
+                          .borderRadius(12)
                           .margin({ left: 12 })
                           .onClick(() => this.addToCart(item))
                       }
@@ -160,10 +172,10 @@ export struct LibraryTab {
                     .flexGrow(1)
                   }
                 }
-                .padding({ left: 24, right: 24, top: 20, bottom: 20 })
+                .padding({ left: 20, right: 20, top: 20, bottom: 20 })
                 .backgroundColor(Color.White)
-                .borderRadius(20)
-                .margin({ left: 16, right: 16, bottom: 16 })
+                .borderRadius(22)
+                .margin({ left: 18, right: 18, bottom: 16 })
               }, (_: Product, index: number) => `${index}`)
             }
           }
@@ -174,6 +186,6 @@ export struct LibraryTab {
     }
     .width('100%')
     .height('100%')
-    .backgroundColor('#F2F3F7')
+    .backgroundColor('#F5F6FA')
   }
 }

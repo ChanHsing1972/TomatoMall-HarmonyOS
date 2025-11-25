@@ -20,7 +20,7 @@ export class CartService {
   }
 
   static async update(cartItemId: string, quantity: number): Promise<boolean> {
-    const response = await httpClient.put<boolean>(`${ApiPaths.cart}/${cartItemId}`, JSON.stringify({ quantity }), true);
+    const response = await httpClient.patch<boolean>(`${ApiPaths.cart}/${cartItemId}`, JSON.stringify({ quantity }), true);
     return CartService.ensureData(response.data, '更新数量失败');
   }
 

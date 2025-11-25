@@ -14,29 +14,29 @@ export class SessionManager {
   }
 
   static setToken(token?: string) {
-    AppStorage.SetOrCreate(TOKEN_KEY, token ?? '');
+    AppStorage.setOrCreate(TOKEN_KEY, token ?? '');
   }
 
   static getToken(): string {
-    const token = AppStorage.Get<string>(TOKEN_KEY);
+    const token = AppStorage.get<string>(TOKEN_KEY);
     return token ?? '';
   }
 
   static hasLogin(): boolean {
-    const token = AppStorage.Get<string>(TOKEN_KEY);
+    const token = AppStorage.get<string>(TOKEN_KEY);
     return token !== undefined && token.length > 0;
   }
 
   static setUser(user?: User) {
     if (!user) {
-      AppStorage.SetOrCreate(USER_KEY, '');
+      AppStorage.setOrCreate(USER_KEY, '');
       return;
     }
-    AppStorage.SetOrCreate(USER_KEY, JSON.stringify(user));
+    AppStorage.setOrCreate(USER_KEY, JSON.stringify(user));
   }
 
   static getUser(): User | undefined {
-    const raw = AppStorage.Get<string>(USER_KEY) ?? '';
+    const raw = AppStorage.get<string>(USER_KEY) ?? '';
     if (raw.length === 0) {
       return undefined;
     }
@@ -54,16 +54,16 @@ export class SessionManager {
   }
 
   static setCartBadge(count: number) {
-    AppStorage.SetOrCreate(CART_BADGE_KEY, count);
+    AppStorage.setOrCreate(CART_BADGE_KEY, count);
   }
 
   static getCartBadge(): number {
-    return AppStorage.Get<number>(CART_BADGE_KEY) ?? 0;
+    return AppStorage.get<number>(CART_BADGE_KEY) ?? 0;
   }
 
   private static ensureValue(key: string, defaultValue: string | number) {
-    if (!AppStorage.Has(key)) {
-      AppStorage.SetOrCreate(key, defaultValue);
+    if (!AppStorage.has(key)) {
+      AppStorage.setOrCreate(key, defaultValue);
     }
   }
 }

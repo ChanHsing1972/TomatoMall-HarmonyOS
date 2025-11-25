@@ -75,120 +75,150 @@ export struct BookDetailPage {
   }
 
   build() {
-    Column() {
-      if (this.loading) {
-        LoadingProgress()
-          .width(48)
-          .height(48)
-          .margin({ top: 120 })
-      } else if (this.error) {
-        Column() {
-          Text(this.error)
-            .fontSize(16)
-            .fontColor('#666666')
-          Button('重新加载')
-            .margin({ top: 12 })
-            .onClick(() => this.fetchDetail())
-        }
-        .width('100%')
-        .height('100%')
-        .alignItems(HorizontalAlign.Center)
-        .justifyContent(FlexAlign.Center)
-      } else if (this.product) {
-        Scroll() {
-          Column() {
-            Image(this.product.cover ?? '')
-              .width('100%')
-              .height(300)
-              .objectFit(ImageFit.Cover)
-            Column() {
-              Text(this.product.title ?? '')
-                .fontSize(26)
-                .fontWeight(FontWeight.Bold)
-                .margin({ top: 16 })
-              Text(this.product.description ?? '')
-                .fontSize(14)
-                .fontColor('#666666')
-                .margin({ top: 8 })
-              Text(formatPrice(this.product.price))
-                .fontSize(22)
-                .fontColor('#FF5C00')
-                .margin({ top: 12 })
-              if (this.product.specifications && this.product.specifications.length > 0) {
-                Column() {
-                  ForEach(this.product.specifications, (spec: ProductSpec) => {
-                    Row() {
-                      Text(spec.item ?? '')
-                        .fontSize(13)
-                        .fontColor('#888888')
-                      Text(spec.value ?? '')
-                        .fontSize(13)
-                        .fontColor('#333333')
-                        .margin({ left: 12 })
-                    }
-                    .margin({ top: 4 })
-                  }, (spec: ProductSpec, index: number) => spec.id ?? `${index}`)
-                }
-                .margin({ top: 16 })
-              }
-              Text('图书详情')
-                .fontSize(18)
-                .fontWeight(FontWeight.Medium)
-                .margin({ top: 24, bottom: 8 })
-              Text(this.product.detail ?? '--')
-                .fontSize(14)
-                .fontColor('#444444')
-                .textAlign(TextAlign.JUSTIFY)
-            }
-            .padding({ left: 24, right: 24, bottom: 24 })
-          }
-        }
-        .layoutWeight(1)
+    NavDestination() {
+      Column() {
         Row() {
-          Row() {
-            Button('-')
-              .width(36)
-              .height(36)
-              .backgroundColor('#F0F0F0')
-              .onClick(() => {
-                if (this.quantity > 1) {
-                  this.quantity -= 1;
+          Button('返回')
+            .height(34)
+            .width(72)
+            .backgroundColor('#F0F0F2')
+            .fontColor('#111111')
+            .borderRadius(16)
+            .onClick(() => this.rootNav.pop())
+          Text(this.product?.title ?? '图书详情')
+            .fontSize(18)
+            .fontWeight(FontWeight.Medium)
+            .margin({ left: 16 })
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+        }
+        .padding({ left: 24, right: 24, top: 20, bottom: 10 })
+
+        if (this.loading) {
+          LoadingProgress()
+            .width(48)
+            .height(48)
+            .margin({ top: 120 })
+        } else if (this.error) {
+          Column() {
+            Text(this.error)
+              .fontSize(16)
+              .fontColor('#666666')
+            Button('重新加载')
+              .margin({ top: 12 })
+              .onClick(() => this.fetchDetail())
+          }
+          .width('100%')
+          .height('100%')
+          .alignItems(HorizontalAlign.Center)
+          .justifyContent(FlexAlign.Center)
+        } else if (this.product) {
+          Scroll() {
+            Column() {
+              Image(this.product.cover ?? '')
+                .width('100%')
+                .height(320)
+                .objectFit(ImageFit.Cover)
+                .borderRadius(28)
+                .margin({ bottom: 24 })
+              Column() {
+                Text(this.product.title ?? '')
+                  .fontSize(28)
+                  .fontWeight(FontWeight.Bold)
+                Text(this.product.description ?? '')
+                  .fontSize(14)
+                  .fontColor('#5F5F5F')
+                  .margin({ top: 10 })
+                Text(formatPrice(this.product.price))
+                  .fontSize(24)
+                  .fontColor('#111111')
+                  .fontWeight(FontWeight.Medium)
+                  .margin({ top: 16 })
+                if (this.product.specifications && this.product.specifications.length > 0) {
+                  Column() {
+                    ForEach(this.product.specifications, (spec: ProductSpec) => {
+                      Row() {
+                        Text(spec.item ?? '')
+                          .fontSize(13)
+                          .fontColor('#888888')
+                        Text(spec.value ?? '')
+                          .fontSize(13)
+                          .fontColor('#333333')
+                          .margin({ left: 12 })
+                      }
+                      .margin({ top: 4 })
+                    }, (spec: ProductSpec, index: number) => spec.id ?? `${index}`)
+                  }
+                  .margin({ top: 16 })
                 }
-              })
-            Text(`${this.quantity}`)
-              .width(40)
-              .textAlign(TextAlign.Center)
-            Button('+')
-              .width(36)
-              .height(36)
+                Text('图书详情')
+                  .fontSize(18)
+                  .fontWeight(FontWeight.Medium)
+                  .margin({ top: 24, bottom: 8 })
+                Text(this.product.detail ?? '--')
+                  .fontSize(14)
+                  .fontColor('#4A4A4A')
+                  .textAlign(TextAlign.JUSTIFY)
+              }
+              .padding({ left: 26, right: 26, bottom: 28 })
+              .backgroundColor(Color.White)
+              .borderRadius(28)
+            }
+            .padding({ left: 16, right: 16 })
+          }
+          .layoutWeight(1)
+
+          Row() {
+            Row() {
+              Button('-')
+                .width(38)
+                .height(38)
+                .backgroundColor('#F4F4F6')
+                .onClick(() => {
+                  if (this.quantity > 1) {
+                    this.quantity -= 1;
+                  }
+                })
+              Text(`${this.quantity}`)
+                .width(40)
+                .textAlign(TextAlign.Center)
+                .fontSize(16)
+              Button('+')
+                .width(36)
+                .height(36)
+                .backgroundColor('#111111')
+                .fontColor(Color.White)
+                .onClick(() => this.quantity += 1)
+            }
+            .alignItems(VerticalAlign.Center)
+            .flexGrow(1)
+            Button('加入购物袋')
+              .height(48)
+              .width(150)
               .backgroundColor('#111111')
               .fontColor(Color.White)
-              .onClick(() => this.quantity += 1)
+              .borderRadius(18)
+              .onClick(() => this.addToCart())
+            Button('开始阅读')
+              .height(48)
+              .width(150)
+              .backgroundColor('#FF6B3D')
+              .fontColor(Color.White)
+              .borderRadius(18)
+              .margin({ left: 12 })
+              .onClick(() => this.toReader())
           }
-          .alignItems(VerticalAlign.Center)
-          .flexGrow(1)
-          Button('加入购物袋')
-            .height(46)
-            .width(140)
-            .backgroundColor('#111111')
-            .fontColor(Color.White)
-            .borderRadius(16)
-            .onClick(() => this.addToCart())
-          Button('开始阅读')
-            .height(46)
-            .width(140)
-            .backgroundColor('#FF5C00')
-            .fontColor(Color.White)
-            .borderRadius(16)
-            .margin({ left: 12 })
-            .onClick(() => this.toReader())
+          .padding({ left: 26, right: 26, top: 14, bottom: 28 })
+          .backgroundColor(Color.White)
+          .borderRadius({ topLeft: 28, topRight: 28 })
         }
-        .padding({ left: 24, right: 24, top: 12, bottom: 24 })
-        .backgroundColor('#FFFFFF')
       }
+      .backgroundColor('#F5F6FA')
+      .width('100%')
+      .height('100%')
     }
+    .hideTitleBar(true)
     .width('100%')
     .height('100%')
-    .backgroundColor('#FFFFFF')
   }
 }

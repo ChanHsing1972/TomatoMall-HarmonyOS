@@ -74,56 +74,56 @@ export struct HomeTab {
   private buildHero(): void {
     Column() {
       Text('番茄书城')
-        .fontSize(30)
+        .fontSize(34)
         .fontWeight(FontWeight.Bold)
         .fontColor(Color.White)
-        .margin({ top: 8 })
       Text('发现下一本心头好 · 今日推荐已更新')
-        .fontSize(14)
-        .fontColor('rgba(255,255,255,0.7)')
-        .margin({ top: 6 })
+        .fontSize(15)
+        .fontColor('rgba(255,255,255,0.75)')
+        .margin({ top: 8 })
       TextInput({ placeholder: '输入书名 / 作者 / 关键词' })
-        .height(44)
-        .backgroundColor(Color.White)
-        .borderRadius(14)
-        .padding({ left: 16, right: 16 })
-        .margin({ top: 18 })
+        .height(46)
+        .backgroundColor('rgba(255,255,255,0.12)')
+        .borderRadius(16)
+        .padding({ left: 18, right: 18 })
+        .margin({ top: 22 })
+        .fontColor(Color.White)
         .onChange((value: string) => {
           this.sharedKeyword = value;
         })
         .onSubmit(() => this.search())
       Row() {
         Button('搜索书库')
-          .height(44)
-          .borderRadius(14)
-          .backgroundColor('#FF5C00')
+          .height(46)
+          .borderRadius(16)
+          .backgroundColor('#FF6B3D')
           .fontColor(Color.White)
           .layoutWeight(1)
           .onClick(() => this.search())
         Button('热榜速览')
-          .height(44)
-          .borderRadius(14)
+          .height(46)
+          .borderRadius(16)
           .margin({ left: 12 })
-          .backgroundColor('rgba(255,255,255,0.15)')
+          .backgroundColor('rgba(255,255,255,0.08)')
           .fontColor(Color.White)
           .layoutWeight(1)
           .onClick(() => this.toLibrary())
       }
-      .margin({ top: 16 })
+      .margin({ top: 18 })
     }
-    .padding({ left: 24, right: 24, top: 32, bottom: 32 })
+    .padding({ left: 26, right: 26, top: 36, bottom: 32 })
     .backgroundColor('#11131A')
-    .borderRadius({ bottomLeft: 28, bottomRight: 28 })
+    .borderRadius({ bottomLeft: 32, bottomRight: 32 })
   }
 
   @Builder
   private buildStatHighlights(): void {
     Row() {
-      this.buildStatCard('上新', `${this.featured.length} 本`, '#FDF1E8', '#FF8A3C');
-      this.buildStatCard('精选', `${this.products.length} 本`, '#EBF6FF', '#2E7DFF');
-      this.buildStatCard('热读', `${this.trending.length} 本`, '#F1EDFF', '#6A4DFF');
+      this.buildStatCard('上新', `${this.featured.length} 本`, '#FDF4EC', '#F97316');
+      this.buildStatCard('精选', `${this.products.length} 本`, '#ECF3FF', '#2563EB');
+      this.buildStatCard('热读', `${this.trending.length} 本`, '#F3ECFF', '#7C3AED');
     }
-    .padding({ left: 24, right: 24, top: 20 })
+    .padding({ left: 24, right: 24, top: 22 })
     .justifyContent(FlexAlign.SpaceBetween)
   }
 
@@ -151,10 +151,10 @@ export struct HomeTab {
       ForEach(this.categories, (item: string, index: number) => {
         ListItem() {
           Text(item)
-            .padding({ left: 16, right: 16, top: 8, bottom: 8 })
-            .backgroundColor('#F3F4F6')
-            .borderRadius(18)
-            .fontColor('#333333')
+            .padding({ left: 18, right: 18, top: 8, bottom: 8 })
+            .backgroundColor('#ECEEF2')
+            .borderRadius(20)
+            .fontColor('#1F1F1F')
             .onClick(() => this.toLibrary())
         }
       }, (_: string, index: number) => `${index}`)
@@ -175,31 +175,33 @@ export struct HomeTab {
             Column() {
               Image(item.imgUrl ?? '')
                 .width('100%')
-                .height(190)
-                .borderRadius(20)
+                .height(200)
+                .borderRadius(22)
                 .objectFit(ImageFit.Cover)
-              Text(item.title ?? '')
-                .fontSize(16)
-                .fontWeight(FontWeight.Medium)
-                .margin({ top: 10 })
-              Text(item.content ?? '')
-                .fontSize(12)
-                .fontColor('#666666')
-                .maxLines(2)
-                .textOverflow({ overflow: TextOverflow.Ellipsis })
-                .margin({ top: 4 })
+              Column() {
+                Text(item.title ?? '')
+                  .fontSize(16)
+                  .fontWeight(FontWeight.Medium)
+                Text(item.content ?? '')
+                  .fontSize(13)
+                  .fontColor('#626262')
+                  .margin({ top: 6 })
+                  .maxLines(2)
+                  .textOverflow({ overflow: TextOverflow.Ellipsis })
+              }
+              .margin({ top: 14 })
             }
-            .padding({ left: 18, right: 18, top: 16, bottom: 16 })
+            .padding({ left: 22, right: 22, top: 18, bottom: 20 })
             .backgroundColor(Color.White)
-            .borderRadius(24)
+            .borderRadius(28)
             .onClick(() => this.openBook(item.productId))
           }, (_: Advertisement, index: number) => `${index}`)
         }
         .autoPlay(true)
         .loop(true)
         .indicator(true)
-        .margin({ top: 8 })
-        .height(260)
+        .margin({ top: 12 })
+        .height(280)
       }
     }
     .padding({ left: 24, right: 24, top: 8 })
@@ -233,34 +235,43 @@ export struct HomeTab {
           Column() {
             Image(item.cover ?? '')
               .width('100%')
-              .height(140)
-              .borderRadius(18)
+              .height(160)
+              .borderRadius(22)
               .objectFit(ImageFit.Cover)
             Text(item.title ?? '')
-              .fontSize(16)
+              .fontSize(17)
               .fontWeight(FontWeight.Medium)
-              .maxLines(1)
+              .maxLines(2)
               .textOverflow({ overflow: TextOverflow.Ellipsis })
-              .margin({ top: 8 })
-            Text(formatPrice(item.price ?? '0'))
-              .fontSize(14)
-              .fontColor('#FF5C00')
-              .margin({ top: 2 })
-            Button('查看详情')
-              .height(34)
-              .margin({ top: 8 })
-              .backgroundColor('#111111')
-              .fontColor(Color.White)
-              .onClick(() => this.openBook(item.id))
+              .margin({ top: 10 })
+            Text(item.description ?? '')
+              .fontSize(12)
+              .fontColor('#818181')
+              .maxLines(2)
+              .margin({ top: 4 })
+            Row() {
+              Text(formatPrice(item.price ?? '0'))
+                .fontSize(15)
+                .fontColor('#111111')
+                .fontWeight(FontWeight.Medium)
+              Blank().layoutWeight(1)
+              Button('查看')
+                .height(32)
+                .borderRadius(12)
+                .backgroundColor('#111111')
+                .fontColor(Color.White)
+                .onClick(() => this.openBook(item.id))
+            }
+            .margin({ top: 10 })
           }
-          .padding({ left: 14, right: 14, top: 14, bottom: 14 })
+          .padding({ left: 16, right: 16, top: 18, bottom: 18 })
           .backgroundColor(Color.White)
-          .borderRadius(20)
+          .borderRadius(24)
           .width('48%')
-          .margin({ bottom: 16 })
+          .margin({ bottom: 18 })
         }, (_: Product, index: number) => `${index}`)
       }
-      .padding({ left: 24, right: 24, top: 8 })
+      .padding({ left: 24, right: 24, top: 10 })
     }
   }
 
@@ -275,23 +286,23 @@ export struct HomeTab {
             Text(`${index + 1}`)
               .fontSize(16)
               .fontWeight(FontWeight.Bold)
-              .fontColor('#FF5C00')
-              .margin({ right: 12 })
+              .fontColor('#FF6B3D')
+              .margin({ right: 14 })
             Image(item.cover ?? '')
-              .width(72)
-              .height(96)
-              .borderRadius(12)
+              .width(78)
+              .height(104)
+              .borderRadius(14)
               .objectFit(ImageFit.Cover)
-              .margin({ right: 16 })
+              .margin({ right: 18 })
             Column() {
               Text(item.title ?? '')
-                .fontSize(16)
+                .fontSize(17)
                 .fontWeight(FontWeight.Medium)
                 .maxLines(1)
                 .textOverflow({ overflow: TextOverflow.Ellipsis })
               Text(item.description ?? '')
                 .fontSize(12)
-                .fontColor('#666666')
+                .fontColor('#6E6E6E')
                 .maxLines(2)
                 .margin({ top: 4 })
               Row() {
@@ -301,7 +312,7 @@ export struct HomeTab {
                 Button('详情')
                   .height(32)
                   .margin({ left: 12 })
-                  .backgroundColor('#F2F2F2')
+                  .backgroundColor('#F5F5F7')
                   .fontColor('#111111')
                   .onClick(() => this.openBook(item.id))
               }
@@ -309,10 +320,10 @@ export struct HomeTab {
             }
             .flexGrow(1)
           }
-          .padding({ left: 18, right: 18, top: 16, bottom: 16 })
+          .padding({ left: 20, right: 20, top: 18, bottom: 18 })
           .backgroundColor(Color.White)
-          .borderRadius(20)
-          .margin({ bottom: 12 })
+          .borderRadius(22)
+          .margin({ bottom: 14 })
         }, (_: Product, index: number) => `${index}`)
       }
       .padding({ left: 24, right: 24 })

@@ -78,8 +78,12 @@ export struct ProfileTab {
   }
 
   @Builder
-  private ActionButton(title: string, desc: string, action: () => void, badge?: number) {
+  private ActionButton(title: string, desc: string, icon: string, action: () => void, badge?: number) {
     Row() {
+      Text(icon)
+        .fontSize(24)
+        .margin({ right: 16 })
+        
       Column() {
         Text(title)
           .fontSize(16)
@@ -87,29 +91,32 @@ export struct ProfileTab {
           .fontColor('#111111')
         Text(desc)
           .fontSize(12)
-          .fontColor('#666666')
+          .fontColor('#999999')
           .margin({ top: 4 })
       }
-      .flexGrow(1)
+      .layoutWeight(1)
       .alignItems(HorizontalAlign.Start)
+      
       if (badge && badge > 0) {
         Text(`${badge}`)
           .fontSize(12)
           .fontColor(Color.White)
           .backgroundColor('#FF3B30')
           .padding({ left: 8, right: 8, top: 2, bottom: 2 })
-          .borderRadius(12)
+          .borderRadius(10)
           .margin({ right: 8 })
       }
+      
       Text('>')
         .fontColor('#C7C7CC')
         .fontSize(16)
     }
-    .padding({ left: 20, right: 20, top: 18, bottom: 18 })
+    .padding(20)
     .backgroundColor(Color.White)
-    .borderRadius(12)
+    .borderRadius(16)
     .width('100%')
     .onClick(() => action())
+    .shadow({ radius: 5, color: 'rgba(0,0,0,0.02)', offsetY: 2 })
   }
 
   build() {
@@ -143,56 +150,70 @@ export struct ProfileTab {
             Column() {
               Row() {
                 Image(normalizeAssetUrl(this.currentUser?.avatar) ?? '')
-                  .width(74)
-                  .height(74)
-                  .borderRadius(37)
+                  .width(80)
+                  .height(80)
+                  .borderRadius(40)
                   .backgroundColor('#F0F0F2')
                   .objectFit(ImageFit.Cover)
+                  .border({ width: 2, color: Color.White })
+                  .shadow({ radius: 10, color: 'rgba(0,0,0,0.1)', offsetY: 5 })
+                  
                 Column() {
                   Text(this.currentUser?.name ?? this.currentUser?.username ?? '')
-                    .fontSize(22)
+                    .fontSize(24)
                     .fontWeight(FontWeight.Bold)
                     .fontColor('#111111')
                   Text(this.currentUser?.email ?? '')
-                    .fontSize(13)
+                    .fontSize(14)
                     .fontColor('#666666')
-                    .margin({ top: 6 })
-                  Text(this.currentUser?.location ?? '未设置地址')
-                    .fontSize(12)
-                    .fontColor('#666666')
-                    .margin({ top: 2 })
+                    .margin({ top: 4 })
+                  
+                  Row() {
+                    Text('📍')
+                      .fontSize(12)
+                      .margin({ right: 4 })
+                    Text(this.currentUser?.location ?? '未设置地址')
+                      .fontSize(12)
+                      .fontColor('#666666')
+                  }
+                  .margin({ top: 8 })
+                  .backgroundColor('rgba(0,0,0,0.05)')
+                  .padding({ left: 8, right: 8, top: 4, bottom: 4 })
+                  .borderRadius(12)
                 }
-                .margin({ left: 18 })
+                .margin({ left: 20 })
                 .alignItems(HorizontalAlign.Start)
+                .layoutWeight(1)
+                
+                Button('编辑')
+                  .height(32)
+                  .fontSize(12)
+                  .backgroundColor('#F0F0F2')
+                  .fontColor('#111111')
+                  .borderRadius(16)
+                  .onClick(() => this.gotoEditProfile())
               }
-              .padding({ top: 28, bottom: 28, left: 24, right: 24 })
               .width('100%')
-
-              Button('编辑资料')
-                .height(40)
-                .width(120)
-                .backgroundColor('#F0F0F2')
-                .fontColor('#111111')
-                .borderRadius(12)
-                .margin({ top: 8, bottom: 20 })
-                .onClick(() => this.gotoEditProfile())
             }
+            .padding(24)
             .backgroundColor(Color.White)
-            .borderRadius(12)
+            .borderRadius(24)
             .width('100%')
+            .shadow({ radius: 20, color: 'rgba(0,0,0,0.05)', offsetY: 10 })
+            .margin({ top: 12, bottom: 12 })
           }
 
           ListItem() {
-            this.ActionButton('订单中心', '查看所有订单记录', () => this.rootNav.pushPathByName('Orders', undefined));
+            this.ActionButton('订单中心', '查看所有订单记录', '📦', () => this.rootNav.pushPathByName('Orders', undefined));
           }
           ListItem() {
-            this.ActionButton('优惠券', '领取并管理优惠券', () => this.rootNav.pushPathByName('Coupons', undefined));
+            this.ActionButton('优惠券', '领取并管理优惠券', '🎫', () => this.rootNav.pushPathByName('Coupons', undefined));
           }
           ListItem() {
-            this.ActionButton('消息中心', '和客服/用户私信联系', () => this.rootNav.pushPathByName('Messages', undefined), this.unread);
+            this.ActionButton('消息中心', '和客服/用户私信联系', '💬', () => this.rootNav.pushPathByName('Messages', undefined), this.unread);
           }
           ListItem() {
-            this.ActionButton('AI 阅读助手', '快速咨询选书与阅读问题', () => this.rootNav.pushPathByName('AiAssistant', undefined));
+            this.ActionButton('AI 阅读助手', '快速咨询选书与阅读问题', '🤖', () => this.rootNav.pushPathByName('AiAssistant', undefined));
           }
 
           ListItem() {

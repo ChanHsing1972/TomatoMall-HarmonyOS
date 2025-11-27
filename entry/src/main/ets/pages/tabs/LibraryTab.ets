@@ -20,6 +20,7 @@ export struct LibraryTab {
   @State keyword: string = '';
   @State cartFeedbackVisible: boolean = false;
   @State cartFeedbackDetail: string = '稍后可在购物袋查看';
+  @State @Watch('handleCartFeedbackActionTokenChange') cartFeedbackActionToken: number = 0;
 
   private listScroller: Scroller = new Scroller();
   private feedbackTimer?: number;
@@ -54,7 +55,6 @@ export struct LibraryTab {
       this.rootNav.pushPathByName('Login', undefined);
       return;
     }
-    showToast('加入购物袋成功');
     try {
       await CartService.add({
         productId: item.id,
@@ -101,6 +101,14 @@ export struct LibraryTab {
   private viewCart(): void {
     this.cartFeedbackVisible = false;
     this.activeTabIndex = 2;
+  }
+
+  private handleCartFeedbackActionTokenChange(): void {
+    if (this.cartFeedbackActionToken <= 0) {
+      return;
+    }
+    this.viewCart();
+    this.cartFeedbackActionToken = 0;
   }
 
   @Builder
@@ -225,7 +233,7 @@ export struct LibraryTab {
       CartFeedbackOverlay({
         visible: this.cartFeedbackVisible,
         detail: this.cartFeedbackDetail,
-        onPrimary: () => this.viewCart()
+        primaryActionToken: this.cartFeedbackActionToken
       })
     }
     .width('100%')

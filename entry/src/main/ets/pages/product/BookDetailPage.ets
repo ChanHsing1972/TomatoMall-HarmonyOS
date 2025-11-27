@@ -18,6 +18,7 @@ export struct BookDetailPage {
   @State error: string = '';
   @State cartFeedbackVisible: boolean = false;
   @State cartFeedbackDetail: string = '已同步至购物袋';
+  @State @Watch('handleCartFeedbackActionTokenChange') cartFeedbackActionToken: number = 0;
   private selectedProductId: string = '';
   private feedbackTimer?: number;
 
@@ -53,7 +54,6 @@ export struct BookDetailPage {
     if (!this.product?.id) {
       return;
     }
-    showToast('加入购物袋成功');
     try {
       await CartService.add({
         productId: this.product.id,
@@ -99,6 +99,14 @@ export struct BookDetailPage {
     this.cartFeedbackVisible = false;
     AppStorage.setOrCreate(ACTIVE_TAB_KEY, 2);
     this.rootNav.pop();
+  }
+
+  private handleCartFeedbackActionTokenChange(): void {
+    if (this.cartFeedbackActionToken <= 0) {
+      return;
+    }
+    this.gotoCartTab();
+    this.cartFeedbackActionToken = 0;
   }
 
   build() {
@@ -316,7 +324,7 @@ export struct BookDetailPage {
         CartFeedbackOverlay({
           visible: this.cartFeedbackVisible,
           detail: this.cartFeedbackDetail,
-          onPrimary: () => this.gotoCartTab()
+          primaryActionToken: this.cartFeedbackActionToken
         })
       }
     }

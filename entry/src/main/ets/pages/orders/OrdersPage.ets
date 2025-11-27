@@ -1,9 +1,10 @@
 import { NavigationStore } from '../../common/navigation/NavigationStore';
 import { OrderItem } from '../../model/Order';
-import { OrderService } from '../../service/OrderService';
+import { OrderService, PaymentIntent, resolvePaymentUrl } from '../../service/OrderService';
 import { showToast } from '../../common/utils/Toast';
 import { formatPrice, formatDate } from '../../common/utils/Formatter';
 import { TOKEN_KEY } from '../../common/storage/SessionManager';
+import { launchPaymentUrl } from '../../common/utils/PaymentLauncher';
 
 @Component
 export struct OrdersPage {
@@ -11,9 +12,15 @@ export struct OrdersPage {
   @StorageLink(TOKEN_KEY) @Watch('handleTokenChange') tokenSnapshot: string = '';
   @State orders: OrderItem[] = [];
   @State loading: boolean = true;
+  @State payingOrderId: string = '';
+  private ordersRefreshTimer?: number;
 
   aboutToAppear(): void {
     this.refreshOrders();
+  }
+
+  aboutToDisappear(): void {
+    this.clearOrdersRefreshTimer();
   }
 
   private handleTokenChange(): void {
@@ -65,6 +72,60 @@ export struct OrdersPage {
     this.rootNav.pushPathByName('OrderDetail', undefined);
   }
 
+  private isPendingStatus(status?: string): boolean {
+    if (!status) {
+      return false;
+    }
+    return status === '待付款' || status === 'PENDING';
+  }
+
+  private isPayingOrder(item?: OrderItem): boolean {
+    if (!item?.id || !this.payingOrderId || this.payingOrderId.length === 0) {
+      return false;
+    }
+    return this.payingOrderId === item.id.toString();
+  }
+
+  private async payOrder(item: OrderItem) {
+    if (!item?.id) {
+      return;
+    }
+    const currentId = item.id.toString();
+    this.payingOrderId = currentId;
+    try {
+      const intent: PaymentIntent = await OrderService.pay(currentId);
+      const paymentUrl = resolvePaymentUrl(intent);
+      if (!paymentUrl) {
+        showToast('未获取到支付链接');
+        return;
+      }
+      const launched = await launchPaymentUrl(this, paymentUrl, '支付宝沙箱支付');
+      if (launched) {
+        showToast('已跳转至支付宝沙箱');
+      }
+      this.scheduleOrdersRefresh();
+    } catch (error) {
+      console.error('pay order failed', error);
+      showToast('支付发起失败');
+    } finally {
+      this.payingOrderId = '';
+    }
+  }
+
+  private scheduleOrdersRefresh(): void {
+    this.clearOrdersRefreshTimer();
+    this.ordersRefreshTimer = setTimeout(() => {
+      this.loadOrders();
+    }, 4000);
+  }
+
+  private clearOrdersRefreshTimer(): void {
+    if (this.ordersRefreshTimer) {
+      clearTimeout(this.ordersRefreshTimer);
+      this.ordersRefreshTimer = undefined;
+    }
+  }
+
   @Builder
   private PageHeader(): void {
     Stack() {
@@ -111,6 +172,19 @@ export struct OrdersPage {
       .padding({ left: 8, right: 8, top: 4, bottom: 4 })
       .borderRadius(4)
       .margin({ left: 8 })
+  }
+
+  @Builder
+  private PendingPayButton(item: OrderItem, isPaying: boolean): void {
+    Button(isPaying ? '拉起中...' : '立即支付')
+      .height(32)
+      .backgroundColor('#111111')
+      .fontColor(Color.White)
+      .borderRadius(16)
+      .fontSize(12)
+      .margin({ right: 12 })
+      .enabled(!isPaying)
+      .onClick(() => this.payOrder(item))
   }
 
   @Builder
@@ -171,6 +245,10 @@ export struct OrdersPage {
                 .alignItems(HorizontalAlign.Start)
                 
                 Blank().layoutWeight(1)
+
+                if (this.isPendingStatus(item.status)) {
+                  this.PendingPayButton(item, this.isPayingOrder(item));
+                }
 
                 Button('删除订单')
                   .height(32)

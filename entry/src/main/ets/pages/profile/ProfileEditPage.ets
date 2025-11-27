@@ -35,10 +35,10 @@ export struct ProfileEditPage {
 
   private populateFromUser(): void {
     const user = SessionManager.getUser();
-    this.name = user?.name ?? '';
-    this.email = user?.email ?? '';
-    this.telephone = user?.telephone ?? '';
-    this.location = user?.location ?? '';
+    this.name = user?.name || user?.username || '';
+    this.email = user?.email || '';
+    this.telephone = user?.telephone || '';
+    this.location = user?.location || '';
   }
 
   private async submit(): Promise<void> {
@@ -174,10 +174,10 @@ export struct ProfileEditPage {
               .width('100%')
               .textAlign(TextAlign.Start)
 
-            this.InputField('昵称', '输入昵称', this.name, (value: string) => this.name = value)
-            this.InputField('邮箱', '输入邮箱地址', this.email, (value: string) => this.email = value)
-            this.InputField('手机号', '输入电话号码', this.telephone, (value: string) => this.telephone = value)
-            this.InputField('所在城市', '输入城市/地址', this.location, (value: string) => this.location = value)
+            this.InputField('昵称', SessionManager.getUser()?.name || SessionManager.getUser()?.username || '输入昵称', this.name, (value: string) => this.name = value)
+            this.InputField('邮箱', SessionManager.getUser()?.email || '输入邮箱地址', this.email, (value: string) => this.email = value)
+            this.InputField('手机号', SessionManager.getUser()?.telephone || '输入电话号码', this.telephone, (value: string) => this.telephone = value)
+            this.InputField('所在城市', SessionManager.getUser()?.location || '输入城市/地址', this.location, (value: string) => this.location = value)
             this.InputField('新密码', '不修改可留空', this.password, (value: string) => this.password = value)
             
             Button(this.saving ? '保存中...' : '保存修改')

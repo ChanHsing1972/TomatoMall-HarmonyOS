@@ -5,7 +5,7 @@ export struct CartFeedbackOverlay {
   @Prop message: string = '已加入购物袋';
   @Prop detail: string = '可在购物袋中查看与结算';
   @Prop primaryLabel: string = '查看购物袋';
-  @Prop onPrimary: () => void = () => {};
+  @Link primaryActionToken: number;
 
   build() {
     Column() {
@@ -47,7 +47,7 @@ export struct CartFeedbackOverlay {
               .fontWeight(FontWeight.Medium)
               .margin({ top: 16 })
               .width('100%')
-              .onClick(() => this.onPrimary())
+              .onClick(() => this.primaryActionToken += 1)
           }
           .width('100%')
           .padding({ left: 20, right: 20, top: 20, bottom: 20 })

@@ -35,6 +35,14 @@ interface RawOrderItem {
   orderItems?: RawOrderProduct[];
 }
 
+export interface PaymentIntent {
+  paymentForm?: string;
+  paymentUrl?: string;
+  totalAmount?: string | number;
+  paymentMethod?: string;
+  orderId?: string | number;
+}
+
 export class OrderService {
   static async list(): Promise<OrderItem[]> {
     const response = await httpClient.get<RawOrderItem[]>(ApiPaths.orders, undefined, true);
@@ -51,11 +59,9 @@ export class OrderService {
     return ensureValue(response.data, '删除订单失败');
   }
 
-  static async pay(orderId: string, paymentMethod: string): Promise<boolean> {
-    // Mock payment API or real one if available
-    // Assuming POST /api/orders/{id}/pay
-    const response = await httpClient.post<boolean>(`${ApiPaths.orders}/${orderId}/pay`, paymentMethod, true);
-    return ensureValue(response.data, '支付失败');
+  static async pay(orderId: string): Promise<PaymentIntent> {
+    const response = await httpClient.post<PaymentIntent>(`${ApiPaths.orders}/${orderId}/pay`, undefined, true);
+    return ensureValue(response.data, '发起支付失败');
   }
 
   static async applyCoupon(orderId: number, couponId: number): Promise<string> {
@@ -67,6 +73,19 @@ export class OrderService {
     const response = await httpClient.delete<boolean>(`${ApiPaths.orders}/${orderId}/coupons`, true);
     return ensureValue(response.data, '移除优惠券失败');
   }
+}
+
+export function resolvePaymentUrl(intent?: PaymentIntent): string {
+  if (!intent) {
+    return '';
+  }
+  if (intent.paymentUrl && intent.paymentUrl.length > 0) {
+    return intent.paymentUrl;
+  }
+  if (typeof intent.paymentForm === 'string' && intent.paymentForm.length > 0) {
+    return intent.paymentForm;
+  }
+  return '';
 }
 
 function ensureValue<T>(value: T | undefined, message: string): T {

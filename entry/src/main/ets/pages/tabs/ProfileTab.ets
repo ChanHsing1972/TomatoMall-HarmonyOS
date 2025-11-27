@@ -205,6 +205,7 @@ export struct ProfileTab {
 
           ListItem() {
             this.ActionButton('订单中心', '查看所有订单记录', '📦', () => this.rootNav.pushPathByName('Orders', undefined));
+
           }
           ListItem() {
             this.ActionButton('优惠券', '领取并管理优惠券', '🎫', () => this.rootNav.pushPathByName('Coupons', undefined));
@@ -223,7 +224,7 @@ export struct ProfileTab {
               .backgroundColor(Color.White)
               .fontColor('#FF3B30')
               .borderRadius(12)
-              .margin({ top: 20, bottom: 44 })
+              .margin({ top: 40, bottom: 44 })
               .onClick(() => this.logout())
           }
         }

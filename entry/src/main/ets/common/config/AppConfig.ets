@@ -28,7 +28,7 @@ export interface ServerEndpointConfig {
 
 export const AppServers: ServerEndpointConfig = {
   emulator: 'http://10.0.2.2:8080',
-  remote: 'http://47.110.68.39:8081'
+  remote: 'http://47.110.68.39:8080'
 };
 
 let runtimeBaseUrl: string | undefined;

@@ -1,5 +1,7 @@
 import { OrderItem, OrderProductItem } from '../../model/Order';
+import { CouponItem } from '../../model/Coupon';
 import { OrderService, PaymentIntent, resolvePaymentUrl } from '../../service/OrderService';
+import { CouponService } from '../../service/CouponService';
 import { showToast } from '../../common/utils/Toast';
 import { formatPrice, formatDate } from '../../common/utils/Formatter';
 import { NavigationStore } from '../../common/navigation/NavigationStore';
@@ -12,10 +14,15 @@ export struct OrderDetailPage {
   @State order: OrderItem | undefined = undefined;
   @State loading: boolean = true;
   @State paying: boolean = false;
+  @State couponSheetVisible: boolean = false;
+  @State couponsLoading: boolean = false;
+  @State couponOperationLoading: boolean = false;
+  @State couponList: CouponItem[] = [];
   private paymentRefreshTimer?: number;
 
   aboutToAppear(): void {
     this.loadDetail();
+    this.loadUserCoupons();
   }
 
   aboutToDisappear(): void {
@@ -49,6 +56,78 @@ export struct OrderDetailPage {
     } finally {
       this.loading = false;
     }
+  }
+
+  private async loadUserCoupons(): Promise<void> {
+    this.couponsLoading = true;
+    try {
+      this.couponList = await CouponService.listUser('AVAILABLE');
+    } catch (err) {
+      console.error('load coupons failed', err);
+    } finally {
+      this.couponsLoading = false;
+    }
+  }
+
+  private async handleCouponSelection(coupon?: CouponItem): Promise<void> {
+    if (!this.order?.id) {
+      showToast('订单不存在');
+      return;
+    }
+    this.couponOperationLoading = true;
+    try {
+      if (coupon?.id) {
+        const couponId = Number(coupon.id);
+        if (isNaN(couponId)) {
+          showToast('优惠券无效');
+        } else {
+          await OrderService.applyCoupon(this.order.id, couponId);
+          showToast('优惠券已应用');
+        }
+      } else {
+        await OrderService.removeCoupon(this.order.id);
+        showToast('已取消优惠券');
+      }
+      await this.loadDetail();
+      await this.loadUserCoupons();
+    } catch (err) {
+      console.error('apply coupon failed', err);
+      showToast('优惠券操作失败');
+    } finally {
+      this.couponOperationLoading = false;
+      this.couponSheetVisible = false;
+    }
+  }
+
+  private resolveCouponLabel(): string {
+    if (this.order?.discountAmount) {
+      return `已减 ${this.formatCurrency(this.order.discountAmount)}`;
+    }
+    if (this.order?.userCouponId) {
+      return '已选择优惠券';
+    }
+    return '未使用';
+  }
+
+  private formatCurrency(value?: string | number): string {
+    return `¥${formatPrice(value, '')}`;
+  }
+
+  private buildCouponDesc(coupon: CouponItem): string {
+    const threshold = coupon.minimumSpend ? `满${this.formatCurrency(coupon.minimumSpend)} ` : '';
+    const discount = coupon.value ? `减${this.formatCurrency(coupon.value)}` : '';
+    const rawEndDate = coupon.endDate ?? '';
+    const expireDate = rawEndDate.includes('T') ? rawEndDate.split('T')[0] : rawEndDate;
+    const expire = expireDate.length > 0 ? `截止 ${expireDate}` : '';
+    return `${threshold}${discount}${expire ? ` ・ ${expire}` : ''}`.trim();
+  }
+
+  private gotoProductDetail(productId?: string): void {
+    if (!productId) {
+      return;
+    }
+    NavigationStore.productId = productId;
+    this.rootNav.pushPathByName('BookDetail', undefined);
   }
 
   private isPendingStatus(status?: string): boolean {
@@ -237,6 +316,7 @@ export struct OrderDetailPage {
             .alignItems(HorizontalAlign.Start)
           }
           .padding({ top: 16, bottom: 16 })
+          .onClick(() => this.gotoProductDetail(item.productId))
           .border({ width: { bottom: index === (this.order!.items!.length ?? 0) - 1 ? 0 : 0.5 }, color: '#F5F5F5' })
         }, (item: OrderProductItem, index: number) => `${index}`)
       }
@@ -272,15 +352,46 @@ export struct OrderDetailPage {
         this.InfoRow('订单编号', this.order.orderNo ?? this.order.id?.toString() ?? '--')
         this.InfoRow('下单时间', formatDate(this.order.createdTime))
         this.InfoRow('支付方式', this.order.paymentMethod ?? '在线支付')
-        
+
         Divider()
           .color('#F5F5F5')
           .margin({ top: 16, bottom: 16 })
-          
-        this.InfoRow('商品总额', `¥${this.order.totalAmount}`)
+
+        Row() {
+          Column() {
+            Text('优惠券')
+              .fontSize(14)
+              .fontColor('#666666')
+            Text(this.resolveCouponLabel())
+              .fontSize(16)
+              .fontWeight(FontWeight.Medium)
+              .fontColor('#111111')
+              .margin({ top: 4 })
+          }
+          .alignItems(HorizontalAlign.Start)
+
+          Blank()
+
+          Button(this.order?.userCouponId ? '更换' : '去选择')
+            .height(32)
+            .padding({ left: 16, right: 16 })
+            .backgroundColor('#111111')
+            .fontColor(Color.White)
+            .borderRadius(16)
+            .fontSize(13)
+            .enabled(!this.couponOperationLoading)
+            .onClick(() => this.couponSheetVisible = true)
+        }
+        .width('100%')
+
+        Divider()
+          .color('#F5F5F5')
+          .margin({ top: 16, bottom: 16 })
+
+        this.InfoRow('商品总额', this.formatCurrency(this.order.totalAmount))
+        this.InfoRow('优惠金额', `-${this.formatCurrency(this.order.discountAmount ?? 0)}`)
         this.InfoRow('运费', '¥0.00')
-        this.InfoRow('优惠', '-¥0.00')
-        
+
         Divider()
           .color('#F5F5F5')
           .margin({ top: 16, bottom: 16 })
@@ -291,8 +402,8 @@ export struct OrderDetailPage {
             .fontWeight(FontWeight.Bold)
             .fontColor('#111111')
           Blank()
-          Text(`¥${this.order.payAmount ?? this.order.totalAmount}`)
-            .fontSize(24)
+          Text(this.formatCurrency(this.order.payAmount ?? this.order.totalAmount))
+            .fontSize(26)
             .fontColor('#FF3B30')
             .fontWeight(FontWeight.Bold)
         }
@@ -305,6 +416,117 @@ export struct OrderDetailPage {
       .margin({ top: 16, bottom: 100 })
       .shadow({ radius: 10, color: 'rgba(0,0,0,0.03)', offsetY: 2 })
     }
+  }
+
+  @Builder
+  private CouponSelectorSheet(): void {
+    Stack() {
+      Column() {}
+        .backgroundColor('rgba(0,0,0,0.3)')
+        .width('100%')
+        .height('100%')
+        .onClick(() => {
+          if (!this.couponOperationLoading) {
+            this.couponSheetVisible = false;
+          }
+        })
+
+      Column() {
+        Row() {
+          Text('选择优惠券')
+            .fontSize(18)
+            .fontWeight(FontWeight.Bold)
+            .fontColor('#111111')
+          Blank()
+          Button('关闭')
+            .height(32)
+            .padding({ left: 16, right: 16 })
+            .backgroundColor('#F5F5F5')
+            .fontColor('#333333')
+            .borderRadius(16)
+            .onClick(() => (this.couponSheetVisible = false))
+        }
+        .width('100%')
+        .padding({ bottom: 12 })
+
+        if (this.couponOperationLoading) {
+          LoadingProgress()
+            .width(36)
+            .height(36)
+            .margin({ top: 20, bottom: 20 })
+        } else if (this.couponsLoading) {
+          LoadingProgress()
+            .width(36)
+            .height(36)
+            .margin({ top: 20, bottom: 20 })
+        } else if (this.couponList.length === 0) {
+          Text('暂无可用优惠券')
+            .fontSize(14)
+            .fontColor('#666666')
+            .width('100%')
+            .textAlign(TextAlign.Center)
+            .margin({ top: 24, bottom: 24 })
+        } else {
+          Scroll() {
+            Column() {
+              ForEach(this.couponList, (coupon: CouponItem, index: number) => {
+                this.CouponOption(coupon);
+              }, (_: CouponItem, index: number) => `${index}`)
+            }
+          }
+          .layoutWeight(1)
+          .margin({ bottom: 12 })
+        }
+
+        Button('不使用优惠券')
+          .height(40)
+          .width('100%')
+          .backgroundColor('#F5F5F5')
+          .fontColor('#111111')
+          .borderRadius(12)
+          .enabled(!!this.order?.userCouponId && !this.couponOperationLoading)
+          .onClick(() => this.handleCouponSelection(undefined))
+      }
+      .padding({ left: 20, right: 20, top: 20, bottom: 24 })
+      .backgroundColor(Color.White)
+      .borderRadius({ topLeft: 24, topRight: 24 })
+      .width('100%')
+      .position({ y: '100%' })
+      .markAnchor({ y: '100%' })
+    }
+    .width('100%')
+    .height('100%')
+      .visibility(this.couponSheetVisible ? Visibility.Visible : Visibility.None)
+  }
+
+  @Builder
+  private CouponOption(coupon: CouponItem): void {
+    Row() {
+      Column() {
+        Text(coupon.name ?? '优惠券')
+          .fontSize(16)
+          .fontWeight(FontWeight.Medium)
+          .fontColor('#111111')
+        Text(this.buildCouponDesc(coupon))
+          .fontSize(12)
+          .fontColor('#666666')
+          .margin({ top: 4 })
+      }
+      .layoutWeight(1)
+      .alignItems(HorizontalAlign.Start)
+
+      Button('使用')
+        .height(32)
+        .padding({ left: 16, right: 16 })
+        .backgroundColor('#111111')
+        .fontColor(Color.White)
+        .borderRadius(16)
+        .fontSize(13)
+        .enabled(!this.couponOperationLoading)
+        .onClick(() => this.handleCouponSelection(coupon))
+    }
+    .padding({ top: 12, bottom: 12 })
+    .border({ width: { bottom: 0.5 }, color: '#F0F0F0' })
   }
 
   build() {
@@ -404,6 +626,8 @@ export struct OrderDetailPage {
           .markAnchor({ y: '100%' })
           .shadow({ radius: 20, color: 'rgba(0,0,0,0.05)', offsetY: -5 })
         }
+
+        this.CouponSelectorSheet();
       }
       .width('100%')
       .height('100%')

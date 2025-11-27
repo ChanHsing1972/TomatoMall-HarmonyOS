@@ -24,6 +24,8 @@ export interface OrderItem {
   orderNo?: string;
   totalAmount?: string | number;
   payAmount?: string | number;
+  discountAmount?: string | number;
+  userCouponId?: string;
   status?: string;
   createdTime?: string;
   paymentMethod?: string;

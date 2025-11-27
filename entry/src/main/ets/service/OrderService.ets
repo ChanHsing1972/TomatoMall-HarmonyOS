@@ -23,6 +23,8 @@ interface RawOrderItem {
   orderId?: BackendValue;
   totalAmount?: BackendValue;
   payAmount?: BackendValue;
+  discountAmount?: BackendValue;
+  userCouponId?: BackendValue;
   status?: BackendValue;
   createTime?: BackendValue;
   paymentMethod?: BackendValue;
@@ -102,6 +104,8 @@ function normalizeOrder(source: RawOrderItem): OrderItem {
     totalAmount:
       toNumber(source.payAmount ?? source.totalAmount) ?? toNumber(source.totalAmount) ?? toStringValue(source.totalAmount),
     payAmount: toNumber(source.payAmount) ?? toStringValue(source.payAmount),
+    discountAmount: toNumber(source.discountAmount) ?? toStringValue(source.discountAmount),
+    userCouponId: toStringValue(source.userCouponId),
     status: toStringValue(source.status),
     createdTime: toStringValue(source.createTime),
     paymentMethod: toStringValue(source.paymentMethod),

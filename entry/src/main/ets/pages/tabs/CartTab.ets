@@ -8,6 +8,11 @@ import { NavigationStore } from '../../common/navigation/NavigationStore';
 import { ACTIVE_TAB_KEY } from '../../common/storage/StorageKeys';
 import { normalizeAssetUrl } from '../../common/utils/Url';
 
+interface QuantityDraftEntry {
+  key: string;
+  value: string;
+}
+
 @Component
 export struct CartTab {
   @Consume('rootNav') rootNav: NavPathStack;
@@ -18,6 +23,7 @@ export struct CartTab {
   @State cartItems: CartItem[] = [];
   @State loading: boolean = false;
   @State cartTotal: number = 0;
+  @State quantityDrafts: QuantityDraftEntry[] = [];
 
   aboutToAppear(): void {
     this.refreshCartForAuthStatus();
@@ -53,6 +59,7 @@ export struct CartTab {
       const summary = await CartService.fetchList();
       const items = summary.items ?? [];
       this.cartItems = items;
+      this.syncQuantityDrafts(items);
       this.cartTotal = this.resolveTotalAmount(summary.totalAmount, items);
       const badge = typeof summary.total === 'number' ? summary.total : this.computeBadge(items);
       SessionManager.setCartBadge(badge);
@@ -92,7 +99,42 @@ export struct CartTab {
     return items.reduce((sum, item) => sum + (item.quantity ?? 0), 0);
   }
 
-  private async updateQuantity(item: CartItem, quantity: number) {
+  private resolveRowKey(item: CartItem, fallbackIndex: number): string {
+    return item.cartItemId ?? `local-${fallbackIndex}`;
+  }
+
+  private syncQuantityDrafts(items: CartItem[]): void {
+    const drafts: QuantityDraftEntry[] = [];
+    for (let i = 0; i < items.length; i++) {
+      const rowKey = this.resolveRowKey(items[i], i);
+      drafts.push({ key: rowKey, value: `${items[i].quantity ?? 1}` });
+    }
+    this.quantityDrafts = drafts;
+  }
+
+  private handleQuantityInput(rowKey: string, value: string): void {
+    const sanitized = value.replace(/[^0-9]/g, '');
+    this.setDraftValue(rowKey, sanitized);
+  }
+
+  private commitQuantityDraft(item: CartItem, rowKey: string): void {
+    const parsed = Number(this.getDraftValue(rowKey, `${item.quantity ?? 1}`));
+    if (isNaN(parsed) || parsed <= 0) {
+      showToast('请输入正确的数量');
+      this.setDraftValue(rowKey, `${item.quantity ?? 1}`);
+      return;
+    }
+    this.updateQuantity(item, parsed, rowKey);
+  }
+
+  private adjustQuantity(item: CartItem, rowKey: string, delta: number): void {
+    const current = Number(this.getDraftValue(rowKey, `${item.quantity ?? 1}`));
+    const next = Math.max(1, current + delta);
+    this.setDraftValue(rowKey, `${next}`);
+    this.updateQuantity(item, next, rowKey);
+  }
+
+  private async updateQuantity(item: CartItem, quantity: number, rowKey?: string) {
     if (!item.cartItemId) {
       return;
     }
@@ -100,8 +142,24 @@ export struct CartTab {
       await this.removeItem(item);
       return;
     }
+    const normalized = Math.max(1, Math.floor(quantity));
+    const draftKey = rowKey ?? item.cartItemId;
+    if (draftKey) {
+      this.setDraftValue(draftKey, `${normalized}`);
+    }
+    const sourceItems = this.cartItems;
+    const nextItems: CartItem[] = [];
+    for (let i = 0; i < sourceItems.length; i++) {
+      const cartItem = sourceItems[i];
+      if (cartItem.cartItemId === item.cartItemId) {
+        nextItems.push(this.copyCartItemWithQuantity(cartItem, normalized));
+      } else {
+        nextItems.push(cartItem);
+      }
+    }
+    this.cartItems = nextItems;
     try {
-      await CartService.update(item.cartItemId, quantity);
+      await CartService.update(item.cartItemId, normalized);
       showToast('数量已更新');
       await this.loadCart();
     } catch (err) {
@@ -137,8 +195,9 @@ export struct CartTab {
     try {
       const user = SessionManager.getUser();
       const cartIds: Array<string> = [];
-      for (let i = 0; i < this.cartItems.length; i++) {
-        const current = this.cartItems[i].cartItemId;
+      const checkoutItems = this.cartItems;
+      for (let i = 0; i < checkoutItems.length; i++) {
+        const current = checkoutItems[i].cartItemId;
         if (current) {
           cartIds.push(current);
         }
@@ -170,6 +229,49 @@ export struct CartTab {
     }
     NavigationStore.productId = productId;
     this.rootNav.pushPathByName('BookDetail', undefined);
+  }
+
+  private setDraftValue(rowKey: string, value: string): void {
+    const nextDrafts: QuantityDraftEntry[] = [];
+    const currentDrafts = this.quantityDrafts;
+    let replaced = false;
+    for (let i = 0; i < currentDrafts.length; i++) {
+      const entry = currentDrafts[i];
+      if (entry.key === rowKey) {
+        nextDrafts.push({ key: rowKey, value: value });
+        replaced = true;
+      } else {
+        nextDrafts.push(entry);
+      }
+    }
+    if (!replaced) {
+      nextDrafts.push({ key: rowKey, value: value });
+    }
+    this.quantityDrafts = nextDrafts;
+  }
+
+  private getDraftValue(rowKey: string, fallback: string): string {
+    const currentDrafts = this.quantityDrafts;
+    for (let i = 0; i < currentDrafts.length; i++) {
+      const entry = currentDrafts[i];
+      if (entry.key === rowKey) {
+        return entry.value;
+      }
+    }
+    return fallback;
+  }
+
+  private copyCartItemWithQuantity(source: CartItem, quantity: number): CartItem {
+    return {
+      cartItemId: source.cartItemId,
+      productId: source.productId,
+      title: source.title,
+      price: source.price,
+      description: source.description,
+      cover: source.cover,
+      detail: source.detail,
+      quantity: quantity
+    };
   }
 
   @Builder
@@ -238,92 +340,7 @@ export struct CartTab {
       List() {
         ForEach(this.cartItems, (item: CartItem, index: number) => {
           ListItem() {
-            Column() {
-              Row() {
-                Image(item.cover ? (normalizeAssetUrl(item.cover) ?? $r('app.media.startIcon')) : $r('app.media.startIcon'))
-                  .width(90)
-                  .height(120)
-                  .borderRadius(8)
-                  .objectFit(ImageFit.Cover)
-                  .onClick(() => this.openDetail(item.productId))
-                  .margin({ right: 16 })
-                
-                Column() {
-                  Text(item.title ?? '')
-                    .fontSize(16)
-                    .fontWeight(FontWeight.Bold)
-                    .fontColor('#111111')
-                    .maxLines(2)
-                    .textOverflow({ overflow: TextOverflow.Ellipsis })
-                  
-                  Text(item.description ?? '')
-                    .fontSize(12)
-                    .fontColor('#999999')
-                    .maxLines(1)
-                    .textOverflow({ overflow: TextOverflow.Ellipsis })
-                    .margin({ top: 4 })
-                    .width('100%')
-                  
-                  Blank().layoutWeight(1)
-
-                  Row() {
-                    Text('¥')
-                      .fontSize(12)
-                      .fontColor('#0A84FF')
-                      .fontWeight(FontWeight.Bold)
-                      .margin({ bottom: 2 })
-                    Text(`${item.price}`)
-                      .fontSize(18)
-                      .fontColor('#0A84FF')
-                      .fontWeight(FontWeight.Bold)
-                  }
-                  .alignItems(VerticalAlign.Bottom)
-                }
-                .layoutWeight(1)
-                .height(120)
-                .alignItems(HorizontalAlign.Start)
-                .justifyContent(FlexAlign.Start)
-              }
-              .width('100%')
-              .alignItems(VerticalAlign.Top)
-
-              // Quantity Control
-              Row() {
-                Blank().layoutWeight(1)
-                Row() {
-                  Button('-')
-                    .width(28)
-                    .height(28)
-                    .backgroundColor('#F5F5F5')
-                    .fontColor('#111111')
-                    .fontSize(14)
-                    .borderRadius(6)
-                    .onClick(() => this.updateQuantity(item, (item.quantity ?? 1) - 1))
-                  
-                  Text(`${item.quantity}`)
-                    .fontSize(14)
-                    .fontColor('#111111')
-                    .width(32)
-                    .textAlign(TextAlign.Center)
-                  
-                  Button('+')
-                    .width(28)
-                    .height(28)
-                    .backgroundColor('#111111')
-                    .fontColor(Color.White)
-                    .fontSize(14)
-                    .borderRadius(6)
-                    .onClick(() => this.updateQuantity(item, (item.quantity ?? 1) + 1))
-                }
-                .alignItems(VerticalAlign.Center)
-              }
-              .width('100%')
-              .margin({ top: 12 })
-            }
-            .padding(16)
-            .backgroundColor(Color.White)
-            .borderRadius(16)
-            .shadow({ radius: 8, color: 'rgba(0,0,0,0.03)', offsetY: 2 })
+            this.CartItemCard(item, index);
           }
           .swipeAction({ end: this.SwipeDeleteButton(item) })
         }, (item: CartItem, index: number) => item.cartItemId ?? `${index}`)
@@ -336,6 +353,98 @@ export struct CartTab {
     .padding({ left: 20, right: 20, top: 20, bottom: 10 })
     .backgroundColor('#F1F3F5')
     .layoutWeight(1)
+  }
+
+  @Builder
+  private CartItemCard(item: CartItem, index: number): void {
+    Column() {
+      Row() {
+        Image(item.cover ? (normalizeAssetUrl(item.cover) ?? $r('app.media.startIcon')) : $r('app.media.startIcon'))
+          .width(90)
+          .height(120)
+          .borderRadius(8)
+          .objectFit(ImageFit.Cover)
+          .onClick(() => this.openDetail(item.productId))
+          .margin({ right: 16 })
+        
+        Column() {
+          Text(item.title ?? '')
+            .fontSize(16)
+            .fontWeight(FontWeight.Bold)
+            .fontColor('#111111')
+            .maxLines(2)
+
+          Text(item.description ?? '')
+            .fontSize(12)
+            .fontColor('#999999')
+            .maxLines(1)
+            .margin({ top: 4 })
+            .width('100%')
+          
+          Blank().layoutWeight(1)
+
+          Row() {
+            Text('¥')
+              .fontSize(12)
+              .fontColor('#0A84FF')
+              .fontWeight(FontWeight.Bold)
+              .margin({ bottom: 2 })
+            Text(`${item.price}`)
+              .fontSize(18)
+              .fontColor('#0A84FF')
+              .fontWeight(FontWeight.Bold)
+          }
+          .alignItems(VerticalAlign.Bottom)
+        }
+        .layoutWeight(1)
+        .height(120)
+        .alignItems(HorizontalAlign.Start)
+        .justifyContent(FlexAlign.Start)
+      }
+      .width('100%')
+      .alignItems(VerticalAlign.Top)
+
+      Row() {
+        Blank().layoutWeight(1)
+        Row() {
+          Button('-')
+            .width(28)
+            .height(28)
+            .backgroundColor('#F5F5F5')
+            .fontColor('#111111')
+            .fontSize(14)
+            .borderRadius(6)
+            .onClick(() => this.adjustQuantity(item, this.resolveRowKey(item, index), -1))
+
+          TextInput({ placeholder: '数量', text: this.getDraftValue(this.resolveRowKey(item, index), `${item.quantity ?? 1}`) })
+            .height(32)
+            .width(56)
+            .backgroundColor('#F5F5F5')
+            .borderRadius(6)
+            .textAlign(TextAlign.Center)
+            .fontSize(14)
+            .type(InputType.Number)
+            .onChange((value: string) => this.handleQuantityInput(this.resolveRowKey(item, index), value))
+            .onSubmit(() => this.commitQuantityDraft(item, this.resolveRowKey(item, index)))
+          
+          Button('+')
+            .width(28)
+            .height(28)
+            .backgroundColor('#111111')
+            .fontColor(Color.White)
+            .fontSize(14)
+            .borderRadius(6)
+            .onClick(() => this.adjustQuantity(item, this.resolveRowKey(item, index), 1))
+        }
+        .alignItems(VerticalAlign.Center)
+      }
+      .width('100%')
+      .margin({ top: 12 })
+    }
+    .padding(16)
+    .backgroundColor(Color.White)
+    .borderRadius(16)
+    .shadow({ radius: 8, color: 'rgba(0,0,0,0.03)', offsetY: 2 })
   }
 
   @Builder
